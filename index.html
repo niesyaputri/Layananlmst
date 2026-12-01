@@ -1504,6 +1504,20 @@ function papanScreen() {
     const routeOf = n => Object.keys(S.tim.routing || {}).filter(k => (S.tim.routing[k] || []).includes(n)).join(', ');
     const umurUnd = S.me.kabag && S.tim.undanganHari != null ? S.tim.undanganHari : -1;
     box.replaceChildren(...nn(
+      (() => {
+        const meN = S.me.nama, lv = (S.tim.me || S.me).levelTim;
+        const mP = tk.filter(t => isOpen(t) && picsOf(t).includes(meN));
+        const tiles = [['ambil', '🆕', mine.length, L('Baru', 'New'), '#E8F7EF'], ['sproses', '⏳', mP.filter(t => t.status !== 'Menunggu review').length, L('Diproses', 'In progress'), '#E3EDFC'], ['sreview', '👀', mP.filter(t => t.status === 'Menunggu review').length, L('Menunggu review', 'In review'), '#FFF4D6']];
+        const nRev = (lv === 'L2' || lv === 'L3') ? tk.filter(t => t.status === 'Menunggu review' && (lv === 'L3' || !picsOf(t).includes(meN))).length : 0;
+        if (nRev) tiles.push(['rev', '✍️', nRev, L('Perlu kamu review', 'For you to review'), '#EEEAFE']);
+        return el('div', { class: 'card', style: 'gap:10px' },
+          el('span', { class: 'sec' }, '📌 ' + L('Tiketmu', 'Your tickets')),
+          el('div', { style: `display:grid;grid-template-columns:repeat(${tiles.length},1fr);gap:8px` }, tiles.map(([f, e, n, lb, bg]) => el('button', { onclick: () => go('daftar', { f }), 'aria-label': n + ' ' + lb,
+            style: `border:0;border-radius:16px;background:${bg};padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;color:var(--ink);opacity:${n ? 1 : .6}` },
+            el('span', { style: 'font-size:18px' }, e), el('b', { class: 'fr', style: 'font-size:22px;line-height:1.1' }, String(n)), el('span', { style: 'font-size:11.5px;font-weight:700;text-align:center;line-height:1.25' }, lb)))));
+      })(),
+      dispo.length ? el('button', { class: 'item', style: 'background:#FFF4D6;border-color:#F5DFA0', onclick: () => go('daftar', { f: 'dispo' }) }, ic('target', '#fff'),
+        el('div', { class: 'grow stack', style: 'gap:2px' }, el('b', {}, '🎯 ' + dispo.length + L(' tiket menunggu disposisimu', ' tickets need your assignment')), el('span', { class: 'hint' }, L('LMSt ARK, Depkom ARK, dan layanan manual', 'LMSt ARK, Depkom ARK and manual services'))), lic('chev', 18)) : null,
       umurUnd >= 80 ? el('div', { class: 'note', style: 'background:#FFF4D6;color:#6B4E00' }, '🔑', el('span', {}, el('b', {}, umurUnd < 90
           ? L('Kode undangan perlu diganti ' + (90 - umurUnd) + ' hari lagi. ', 'Invitation code due for change in ' + (90 - umurUnd) + ' days. ')
           : L('Saatnya ganti kode undangan. ', 'Time to change the invitation code. ')),
@@ -1517,8 +1531,6 @@ function papanScreen() {
         el('button', { class: 'btn line', style: 'grid-column:1/-1;background:#EEEAFE;border-color:#E2DCFB', onclick: () => go('kelolaark') }, '🎉 ' + L('Kabar baik & Kalender Event', 'Good news & Event calendar'))),
       komMineTim().length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '💬 ' + L('Ada balasan baru', 'New replies') + ' (' + komMineTim().length + ')'),
         el('div', { class: 'list' }, komMineTim().slice(0, 4).map(t => ticketItem(t, () => go('tdetail', { no: t.no }), komTag(t))))) : null,
-      dispo.length ? el('button', { class: 'item', style: 'background:#FFF4D6;border-color:#F5DFA0', onclick: () => go('daftar', { f: 'dispo' }) }, ic('target', '#fff'),
-        el('div', { class: 'grow stack', style: 'gap:2px' }, el('b', {}, '🎯 ' + dispo.length + L(' tiket menunggu disposisimu', ' tickets need your assignment')), el('span', { class: 'hint' }, L('LMSt ARK, Depkom ARK, dan layanan manual', 'LMSt ARK, Depkom ARK and manual services'))), lic('chev', 18)) : null,
       mine.length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '💪 ' + L('Bisa kamu kerjakan', 'Ready for you') + ' (' + mine.length + ')'),
         el('div', { class: 'list' }, mine.slice(0, 4).map(t => ticketItem(t, () => go('tdetail', { no: t.no }), ambilBtn(t))))) : null,
       el('div', { class: 'card' }, el('div', { class: 'between' }, el('span', { class: 'sec' }, '📊 ' + L('Beban kerja tim', 'Team workload')), el('span', { class: 'small' }, L('tiket aktif', 'open tickets'))),
@@ -1590,12 +1602,14 @@ function daftarScreen() {
     const tk = S.tim.tiket;
     const nPool = poolForMe(tk).length;
     const tabs = [['semua', L('Semua', 'All')], ['aktif', L('Aktif', 'Open')], ['ambil', L('Bisa dikerjakan', 'To do') + (nPool ? ' · ' + nPool : '')], ['saya', L('Tiketku', 'Mine')], ['selesai', L('Selesai', 'Closed')], ['late', L('Lewat target', 'Late')]].concat(S.me.kabag ? [['dispo', L('Disposisi', 'Assign')]] : []);
-    tabsEl.replaceChildren(...tabs.map(([k, t]) => el('button', { class: 'tab' + (f === k ? ' on' : ''), 'aria-pressed': f === k ? 'true' : 'false', onclick: () => go('daftar', { f: k, q: S.p.q, tm: S.p.tm, pg: S.p.pg }, true) }, t)));
+    const fOn = ['sproses', 'sreview'].includes(f) ? 'saya' : f;
+    tabsEl.replaceChildren(...tabs.map(([k, t]) => el('button', { class: 'tab' + (fOn === k ? ' on' : ''), 'aria-pressed': fOn === k ? 'true' : 'false', onclick: () => go('daftar', { f: k, q: S.p.q, tm: S.p.tm, pg: S.p.pg }, true) }, t)));
     const routing = S.tim.routing || {};
     const teams = Object.keys(routing).filter(k => (routing[k] || []).length);
     teamSel.replaceChildren(el('option', { value: '' }, L('Semua LMSt ARK', 'All LMSt ARK')), ...teams.map(k => el('option', { value: k, selected: S.p.tm === k }, L('Tim ', 'Team ') + k)), el('option', { value: '_dispo', selected: S.p.tm === '_dispo' }, L('Disposisi Kepala Bagian', 'Assigned by head')));
     pegSel.replaceChildren(el('option', { value: '' }, L('Semua', 'Everyone')), ...S.tim.tim.map(m => el('option', { value: m.nama, selected: S.p.pg === m.nama }, m.nama)));
-    let list = f === 'ambil' ? poolForMe(tk) : f === 'saya' ? tk.filter(t => picsOf(t).includes(S.me.nama)) : f === 'dispo' ? needDispo(tk) : f === 'aktif' ? tk.filter(isOpen) : f === 'late' ? tk.filter(isLate) : f === 'selesai' ? tk.filter(t => !isOpen(t)) : tk;
+    const lvR = (S.tim.me || S.me).levelTim;
+    let list = f === 'sproses' ? tk.filter(t => isOpen(t) && t.status !== 'Menunggu review' && picsOf(t).includes(S.me.nama)) : f === 'sreview' ? tk.filter(t => t.status === 'Menunggu review' && picsOf(t).includes(S.me.nama)) : f === 'rev' ? tk.filter(t => t.status === 'Menunggu review' && (lvR === 'L3' || (lvR === 'L2' && !picsOf(t).includes(S.me.nama)))) : f === 'ambil' ? poolForMe(tk) : f === 'saya' ? tk.filter(t => picsOf(t).includes(S.me.nama)) : f === 'dispo' ? needDispo(tk) : f === 'aktif' ? tk.filter(isOpen) : f === 'late' ? tk.filter(isLate) : f === 'selesai' ? tk.filter(t => !isOpen(t)) : tk;
     if (S.p.tm === '_dispo') list = list.filter(t => !poolOf(t).length);
     else if (S.p.tm) list = list.filter(t => poolOf(t).length && t.untuk === S.p.tm);
     if (S.p.pg) list = list.filter(t => picsOf(t).includes(S.p.pg));

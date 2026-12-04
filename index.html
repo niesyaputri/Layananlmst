@@ -221,7 +221,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#F6B98E"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.8.1';
+const VERSI = '3.9.1';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -246,7 +246,7 @@ const STATUS = {
   'Tidak bisa diproses': ['#FCE4EA', '#8E3049', 'Cannot be processed', '🚫'],
   'Dibatalkan': ['#EEF1F5', '#52657F', 'Cancelled', '❌']
 };
-const LAY_EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', event: '🎉', lainnya: '💬' };
+const LAY_EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', aplikasi: '🧩', event: '🎉', lainnya: '💬' };
 const FINAL = ['Selesai', 'Tidak bisa diproses', 'Dibatalkan'];
 const SATKER = {
   'DPAI': ['dpai', '#E0EEFF', 'Departemen Audit Internal', 'Internal Audit Department'],
@@ -255,7 +255,7 @@ const SATKER = {
   'LMSt ARK': ['lmst', '#FFE6D9', 'Layanan Manajemen Strategis', 'Strategic Management Services'],
   'Depkom ARK': ['depkom', '#E0EEFF', 'Lintas satker di ARK', 'Across ARK units']
 };
-const LAY_BG = { ruang: '#E0EEFF', hotel: '#EEEAFE', tiket: '#DDF4EA', konsumsi: '#FFE6D9', update: '#FCE4EA', kebutuhan: '#E6F4EA', jemput: '#E0EEFF', konsultasi: '#E8F2FD', aset: '#E0EEFF', pinjam: '#FFE6D9', arsip: '#FFF4D6', locker: '#FFE6D9', aksesdata: '#DDF4EA', akses: '#EEEAFE', event: '#FFF4D6', lainnya: '#EEF1F5' };
+const LAY_BG = { ruang: '#E0EEFF', hotel: '#EEEAFE', tiket: '#DDF4EA', konsumsi: '#FFE6D9', update: '#FCE4EA', kebutuhan: '#E6F4EA', jemput: '#E0EEFF', konsultasi: '#E8F2FD', aset: '#E0EEFF', pinjam: '#FFE6D9', arsip: '#FFF4D6', locker: '#FFE6D9', aksesdata: '#DDF4EA', akses: '#EEEAFE', aplikasi: '#E8F2FD', event: '#FFF4D6', lainnya: '#EEF1F5' };
 const AV_BG = ['#C9C0F2', '#FFD0B8', '#A8E3CB', '#B5D4FA', '#F7A9BC', '#FFE29A'];
 
 /* ============ DOM ============ */
@@ -285,7 +285,7 @@ function svg(name, size) {
   s.innerHTML = IC[name] || IC.lainnya;
   return s;
 }
-const EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', data: '🪪', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', event: '🎉', lainnya: '💬', dpai: '🔍', drpk: '🛡️', dpik: '⚖️', lmst: '🧭', depkom: '🌐', buat: '📝', mine: '📋', ark: '🏛️', arkc: '🏛️', infoark: '📚', tim: '👥', saya: '✨', info: '📣', cal: '📅', clock: '🕒', pin: '📌', loc: '📍', send: '📤', phone: '📞', warn: '⚠️', ban: '🚫', star: '⭐', check: '✅', gear: '⚙️', new: '🆕', doc: '📄', tool: '🛠️', city: '🏙️', key: '🔑', bulb: '💡', person: '👤', people: '👥', lock: '🔒', eye: '👁️', mobile: '📱', bell: '🔔', target: '🎯', refresh: '🔁', chart: '📊', fire: '🔥', mail: '✉️', plate: '🍽️', suitcase: '🧳', search: '🔍', compass: '🧭', cake: '🎂', medal: '🏅', glow: '🌟', party: '🎉', chat: '💬', tent: '🎪', upacara: '🎖️', webinar: '🎤', wfh: '🏠', libur: '🏖️', pengumuman: '📣', penting: '⚠️', ultah: '🎂', pangkat: '📈', promosi: '🌟', mutasi: '🔄', tubel: '🎓', award: '🏅', awardsatker: '🏆', ev_flagship: '🌟', ev_konsinyering: '🏕️', ev_budaya: '🎨', ev_perayaan: '🥳', ev_lainnya: '✨', poll: '🗳️', wa: '💬', numpad: '🔢', see: '👀', globe: '🌐', shield: '🛡️', scale: '⚖️' };
+const EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', data: '🪪', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', aplikasi: '🧩', event: '🎉', lainnya: '💬', dpai: '🔍', drpk: '🛡️', dpik: '⚖️', lmst: '🧭', depkom: '🌐', buat: '📝', mine: '📋', ark: '🏛️', arkc: '🏛️', infoark: '📚', tim: '👥', saya: '✨', info: '📣', cal: '📅', clock: '🕒', pin: '📌', loc: '📍', send: '📤', phone: '📞', warn: '⚠️', ban: '🚫', star: '⭐', check: '✅', gear: '⚙️', new: '🆕', doc: '📄', tool: '🛠️', city: '🏙️', key: '🔑', bulb: '💡', person: '👤', people: '👥', lock: '🔒', eye: '👁️', mobile: '📱', bell: '🔔', target: '🎯', refresh: '🔁', chart: '📊', fire: '🔥', mail: '✉️', plate: '🍽️', suitcase: '🧳', search: '🔍', compass: '🧭', cake: '🎂', medal: '🏅', glow: '🌟', party: '🎉', chat: '💬', tent: '🎪', upacara: '🎖️', webinar: '🎤', wfh: '🏠', libur: '🏖️', pengumuman: '📣', penting: '⚠️', ultah: '🎂', pangkat: '📈', promosi: '🌟', mutasi: '🔄', tubel: '🎓', award: '🏅', awardsatker: '🏆', ev_flagship: '🌟', ev_konsinyering: '🏕️', ev_budaya: '🎨', ev_perayaan: '🥳', ev_lainnya: '✨', poll: '🗳️', wa: '💬', numpad: '🔢', see: '👀', globe: '🌐', shield: '🛡️', scale: '⚖️' };
 const emo = name => el('span', { class: 'emo', 'aria-hidden': 'true' }, EMO[name] || '💬');
 function ic(name, bg, cls) { return el('span', { class: 'ic ' + (cls || ''), style: 'background:' + (bg || 'var(--pri-l)') }, EMO[name] ? emo(name) : svg(name)); }
 const LINE_IC = {
@@ -613,6 +613,19 @@ const FORMS = {
     { k: 'pic', l: ['PIC kegiatan', 'Activity PIC'], t: 'text', req: true, me: true },
     { k: 'ket', l: ['Keterangan', 'Notes'], t: 'long', ph: ['Misalnya jumlah peserta, susunan acara', 'E.g. participants, agenda'] }
   ],
+  aplikasi: [
+    { k: 'jenis', l: ['Jenis pengajuan', 'Request type'], t: 'chips', cols: 1, req: true, opt: O(['Aplikasi/Software dengan izin DPSI', 'App/Software with DPSI permission'], ['Aplikasi berbayar/Subscribe', 'Paid app/Subscription']) },
+    { t: 'note', tone: 'blue', l: ['Aplikasi atau software yang diinstal di laptop kantor memerlukan <b>izin DPSI</b>. Tim LMSt ARK membantu mengajukan izinnya.', 'Apps or software installed on office laptops need <b>DPSI permission</b>. The LMSt ARK team helps request it.'], show: v => v.jenis === 'Aplikasi/Software dengan izin DPSI' },
+    { t: 'note', tone: 'blue', l: ['Aplikasi berbayar menyesuaikan <b>ketersediaan anggaran</b>. Tulis paket yang dibutuhkan bila sudah tahu, misalnya Canva Pro atau Canva Teams.', 'Paid apps depend on <b>available budget</b>. Mention the plan if you know it, e.g. Canva Pro or Canva Teams.'], show: v => v.jenis === 'Aplikasi berbayar/Subscribe' },
+    { k: 'aplikasi', l: ['Nama aplikasi', 'App name'], t: 'text', req: true, ph: ['Contoh: Foxit PDF Editor, Canva Pro', 'E.g. Foxit PDF Editor, Canva Pro'] },
+    { k: 'durasi', l: ['Durasi langganan (opsional)', 'Subscription period (optional)'], t: 'chips', cols: 3, opt: O(['Bulanan', 'Monthly'], ['Tahunan', 'Yearly'], ['Belum tahu', 'Not sure']), show: v => v.jenis === 'Aplikasi berbayar/Subscribe' },
+    { k: 'biaya', l: ['Perkiraan biaya (Rp, opsional)', 'Estimated cost (IDR, optional)'], t: 'money', hint: ['Bila tahu, misalnya harga per bulan atau per tahun dari situs resminya.', 'If known, e.g. the monthly or yearly price from the official site.'], show: v => v.jenis === 'Aplikasi berbayar/Subscribe' },
+    { k: 'pic', l: ['Nama PIC', 'PIC name'], t: 'text', req: true, me: true },
+    { k: 'pengguna', l: ['Kebutuhan untuk', 'Needed for'], t: 'chips', req: true, opt: O(['Diri sendiri', 'Myself'], ['Tim', 'Team']) },
+    { k: 'jumlah', l: ['Jumlah pengguna (orang)', 'Number of users'], t: 'number', req: true, max: 200, ph: ['Contoh: 5', 'E.g. 5'], show: v => v.pengguna === 'Tim' },
+    { k: 'anggota', l: ['Nama anggota tim', 'Team member names'], t: 'long', req: true, rows: 4, ph: ['Satu nama per baris', 'One name per line'], hint: ['Tulis semua yang akan memakai aplikasinya, satu nama per baris.', 'List everyone who will use the app, one name per line.'], show: v => v.pengguna === 'Tim' },
+    { k: 'ket', l: ['Keperluan (opsional)', 'Purpose (optional)'], t: 'long', ph: ['Misalnya untuk menyunting PDF laporan audit', 'E.g. to edit audit report PDFs'], hint: ['Jangan tulis kata sandi atau data rahasia.', 'Do not write passwords or confidential data.'] }
+  ],
   lainnya: [
     { k: 'judul', l: ['Judul permintaan', 'Request title'], t: 'text', req: true },
     { k: 'ket', l: ['Keterangan', 'Details'], t: 'long', req: true, hint: ['Jangan tulis NIK, nomor rekening, kata sandi, atau data rahasia.', 'Do not write ID numbers, bank accounts, passwords or confidential data.'] }
@@ -682,6 +695,7 @@ function validateForm(kode, v) {
   });
   const order = [['checkin', 'checkout'], ['dari', 'sampai'], ['mulai', 'kembali'], ['pg_tgl', 'pl_tgl']];
   order.forEach(([a, b]) => { if (v[a] && v[b] && v[b] < v[a] && visible(flatFields(kode).filter(x => x.k === b)[0] || {}, v)) err[b] = L('Tanggal tidak boleh sebelum ' + v[a], 'Must not be before ' + v[a]); });
+  if (kode === 'aplikasi' && v.pengguna === 'Tim' && +v.jumlah > 0 && v.anggota) { const n = String(v.anggota).split(/\n+/).map(x => x.trim()).filter(Boolean).length; if (n !== +v.jumlah) err.anggota = L('Ada ' + n + ' nama, sedangkan jumlah pengguna ' + v.jumlah + ' orang. Samakan dulu ya.', n + ' names listed but ' + v.jumlah + ' users entered.'); }
   if ((kode === 'ruang' || kode === 'event') && v.mulai && v.selesai && v.selesai <= v.mulai && /^\d\d:\d\d$/.test(v.mulai)) err.selesai = L('Jam selesai harus setelah jam mulai', 'End must be after start');
   return err;
 }
@@ -719,14 +733,39 @@ function langToggle() {
 const INFO_STYLE = { Upacara: ['upacara', '#FDEBD3'], 'Webinar/Seminar': ['webinar', '#DDF4EA'], WFH: ['wfh', '#FFF4D6'], Libur: ['libur', '#E3EDFC'], Pengumuman: ['pengumuman', '#EEEAFE'], Penting: ['penting', '#FCE4EA'] };
 const INFO_EN = { Upacara: 'Ceremony', 'Webinar/Seminar': 'Webinar/Seminar', WFH: 'WFH', Libur: 'Holiday', Pengumuman: 'Announcement', Penting: 'Important' };
 const infoSt = j => INFO_STYLE[j] || INFO_STYLE.Pengumuman;
+const HARI = { id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+// v3.9.0: tanggal & jam acara pada Info (terpisah dari tanggal tampil)
+function infoWaktu(i, panjang) {
+  const a = i.acaraMulai; if (!a || !dparse(a)) return null;
+  const b = i.acaraSampai && i.acaraSampai > a ? i.acaraSampai : a;
+  const hr = s => HARI[LANG][dparse(s).getDay()];
+  const bl = s => (panjang ? BULAN_PANJANG : BULAN)[LANG][+s.slice(5, 7) - 1];
+  const d = s => String(+s.slice(8, 10));
+  let tgl;
+  if (a === b) tgl = hr(a) + ', ' + d(a) + ' ' + bl(a) + (panjang ? ' ' + a.slice(0, 4) : '');
+  else {
+    const th = panjang ? ' ' + b.slice(0, 4) : '';
+    tgl = hr(a) + '–' + hr(b) + ', ' + (a.slice(0, 7) === b.slice(0, 7) ? d(a) + '–' + d(b) + ' ' + bl(b) + th
+      : d(a) + ' ' + bl(a) + (a.slice(0, 4) !== b.slice(0, 4) && panjang ? ' ' + a.slice(0, 4) : '') + ' – ' + d(b) + ' ' + bl(b) + th);
+  }
+  const jam = i.jamMulai ? i.jamMulai.replace(':', '.') + (i.jamSelesai ? '–' + i.jamSelesai.replace(':', '.') + ' WIB' : L(' WIB – selesai', ' WIB – until finished')) : '';
+  return { tgl, jam, hari: Math.round((dparse(b) - dparse(a)) / 864e5) + 1 };
+}
+function infoIcs(i) {
+  const b = i.acaraSampai && i.acaraSampai > i.acaraMulai ? i.acaraSampai : i.acaraMulai;
+  icsEvent({ id: i.id || 'info', nama: i.judul, jenis: L(i.jenis, INFO_EN[i.jenis] || i.jenis), mulai: i.acaraMulai, sampai: b, jamMulai: i.jamMulai || '', jamSelesai: i.jamSelesai || '', link: i.link, dress: i.dress, ket: i.isi });
+}
 function infoWA(i) {
-  return EMO[infoSt(i.jenis)[0]] + ' *' + L(i.jenis, INFO_EN[i.jenis] || i.jenis) + ': ' + i.judul + '*\n📅 ' + fmtD(i.mulai) + (i.sampai && i.sampai !== i.mulai ? ' – ' + fmtD(i.sampai, true) : '') +
-    (i.isi ? '\n\n' + i.isi : '') + (i.dress ? '\n\n👔 Dress code: ' + i.dress : '') + (i.link ? '\n🔗 ' + i.link : '') + ((i.lampiran || []).length ? '\n📄 ' + i.lampiran.map(a => a.url).join('\n📄 ') : '') + '\n\n_Info ARK · Layanan LMSt ARK_';
+  return EMO[infoSt(i.jenis)[0]] + ' *' + L(i.jenis, INFO_EN[i.jenis] || i.jenis) + ': ' + i.judul + '*\n📅 ' + (infoWaktu(i, true) ? infoWaktu(i, true).tgl + (infoWaktu(i, true).jam ? '\n⏰ ' + infoWaktu(i, true).jam : '') : fmtD(i.mulai) + (i.sampai && i.sampai !== i.mulai ? ' – ' + fmtD(i.sampai, true) : '')) +
+    (i.isi ? '\n\n' + i.isi : '') + (i.dress ? '\n\n👔 Dress code: ' + i.dress : '') + (i.link ? '\n🔗 ' + i.link : '') + ((i.lampiran || []).length ? '\n📄 ' + i.lampiran.map(a => a.url).join('\n📄 ') : '') + WA_FOOT;
 }
 function infoExtras(i, dark) {
-  if (!i.dress && !i.link) return null;
+  const w = infoWaktu(i);
+  if (!i.dress && !i.link && !w) return null;
   const c = dark ? 'background:rgba(255,255,255,.18);color:#fff' : 'background:var(--pri-l);color:var(--pri-d)';
   return el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' },
+    w ? el('span', { style: c + ';font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px' }, '🗓️ ' + w.tgl + (w.jam ? ' · ' + w.jam : '')) : null,
+    w ? el('button', { type: 'button', onclick: () => infoIcs(i), style: c + ';border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:800;border-radius:99px;padding:6px 12px' }, '📲 ' + L('Simpan ke kalender', 'Add to calendar')) : null,
     i.dress ? el('span', { style: c + ';font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px' }, '👔 ' + i.dress) : null,
     i.link ? el('a', { href: i.link, target: '_blank', rel: 'noopener', style: c + ';font-size:12px;font-weight:800;border-radius:99px;padding:6px 12px;text-decoration:none' }, '🔗 ' + L('Buka link', 'Open link')) : null);
 }
@@ -735,7 +774,7 @@ function infoRow(i, first) {
   return el('div', { style: 'display:flex;gap:12px;align-items:flex-start;padding:12px 0;' + (first ? '' : 'border-top:1px solid var(--line)') },
     ic(st[0], st[1], 'sm'),
     el('div', { class: 'grow stack', style: 'gap:4px' }, el('b', { style: 'font-size:14px' }, i.judul), i.isi ? el('span', { class: 'hint', style: 'font-size:12.5px' }, i.isi) : null, infoExtras(i), lampiranLinks(i.lampiran)),
-    el('span', { class: 'small' }, fmtD(i.mulai)));
+    el('span', { class: 'small' }, fmtD(i.acaraMulai || i.mulai)));
 }
 function lampiranLinks(a, dark) {
   if (!a || !a.length) return null;
@@ -923,7 +962,7 @@ function saranScreen() {
     hist
   ], 'buat');
 }
-const LAY_ORD = ['ruang', 'hotel', 'tiket', 'jemput', 'konsumsi', 'update', 'kebutuhan', 'aset', 'pinjam', 'arsip', 'locker', 'aksesdata', 'akses', 'event', 'lainnya'];
+const LAY_ORD = ['ruang', 'hotel', 'tiket', 'jemput', 'konsumsi', 'update', 'kebutuhan', 'aset', 'pinjam', 'arsip', 'locker', 'aksesdata', 'akses', 'aplikasi', 'event', 'lainnya'];
 const layOrd = k => { const i = LAY_ORD.indexOf(k); return i < 0 ? 99 : i; };
 const layIcon = k => { const l = layByKode(k); return (l && l.ikon) || k; };
 function pesanLagi(t) {
@@ -1034,7 +1073,7 @@ function kv(k, v) { return el('div', { class: 'kv' }, el('span', { class: 'k' },
 function waDetail(lines) {
   return lines.map(l => { const i = l.indexOf(': '); if (i < 0) return '• ' + l; const v = l.slice(i + 2); return '• ' + l.slice(0, i) + ': ' + (/^\d{4}-\d{2}-\d{2}$/.test(v) ? fmtD(v, true) : v); });
 }
-function waHead(no, kode, kat, untuk) { return ['🎫 *Layanan LMSt ARK · ' + no + '*', (LAY_EMO[kode] || '📌') + ' *' + (kat || layName(kode)) + '* · untuk ' + untuk]; }
+function waHead(no, kode, kat, untuk) { return ['🎫 *Halloo LMSt · ' + no + '*', (LAY_EMO[kode] || '📌') + ' *' + (kat || layName(kode)) + '* · untuk ' + untuk]; }
 function waTicketNew(p) {
   return [...waHead(p.no, p.kode, layName(p.kode), p.untuk), '👤 Pemohon: ' + S.me.nama, '🔖 Status: 🆕 Baru', '', '📝 *Rincian*', ...waDetail(p.lines || []), '', '⏰ Target: ' + fmtD(p.target, true), '📲 Pantau di aplikasi Halloo LMSt'].join('\n');
 }
@@ -1096,7 +1135,7 @@ function mineScreen() {
       baru.length ? el('div', { class: 'note', style: 'background:#FFF1E6;color:#7A4319;font-weight:700' }, '🔔 ' + baru.length + L(' permintaan ada kabar baru', ' requests have updates')) : null,
       baru.length && f !== 'semua' ? baru.filter(t => !list.includes(t)).map(t => ticketItem(t, () => go('mdetail', { no: t.no }), tag2(t))) : null,
       list.length ? list.map(t => ticketItem(t, () => go('mdetail', { no: t.no }), tag2(t))) : (baru.length ? null : [el('div', { class: 'empty' }, ic('mine', 'var(--pri-l)', 'lg'), L('Belum ada permintaan di sini.', 'Nothing here yet.'))])));
-    shareBtn.onclick = () => waOpen(waList(list, L('Permintaanku · Layanan LMSt ARK', 'My requests · LMSt ARK')));
+    shareBtn.onclick = () => waOpen(waList(list, L('Permintaanku · Halloo LMSt', 'My requests · Halloo LMSt')));
   };
   const shareBtn = el('button', { class: 'btn wa sm' }, lic('wa', 18), L('Bagikan', 'Share'));
   const tabs = [['aktif', L('Aktif', 'Active')], ['selesai', L('Selesai', 'Closed')], ['semua', L('Semua', 'All')], ['bagi', '👥 ' + L('Dibagikan ke saya', 'Shared with me')]];
@@ -1323,7 +1362,7 @@ const mapsHref = a => 'https://www.google.com/maps/search/?api=1&query=' + encod
 function infoCarousel(info) {
   return el('div', { class: 'carousel' }, info.map((i, n) => { const st = infoSt(i.jenis), dark = n === 0; return el('div', { style: `width:${info.length > 1 ? 272 : 330}px;box-sizing:border-box;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:7px;flex:none;` + (dark ? 'background:var(--pri);color:#fff' : 'background:#fff;border:1px solid var(--line)') },
     el('div', { class: 'row', style: 'gap:10px' }, el('span', { style: `width:40px;height:40px;border-radius:13px;background:${dark ? 'rgba(255,255,255,.95)' : st[1]};display:flex;align-items:center;justify-content:center;font-size:21px;flex:none`, 'aria-hidden': 'true' }, EMO[st[0]]),
-      el('span', { style: 'font-size:11.5px;font-weight:800;opacity:.9;flex:1' }, L(i.jenis, INFO_EN[i.jenis] || i.jenis).toUpperCase() + ' · ' + fmtD(i.mulai)),
+      el('span', { style: 'font-size:11.5px;font-weight:800;opacity:.9;flex:1' }, L(i.jenis, INFO_EN[i.jenis] || i.jenis).toUpperCase() + ' · ' + fmtD(i.acaraMulai || i.mulai)),
       el('button', { 'aria-label': L('Bagikan ke WhatsApp', 'Share to WhatsApp'), onclick: () => waOpen(infoWA(i)), style: 'width:40px;height:40px;border-radius:12px;border:0;background:#25A35A;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none' }, lic('wa', 18))),
     el('span', { class: 'fr', style: 'font-size:16px;line-height:1.25' }, i.judul),
     i.isi ? el('span', { style: 'font-size:12.5px;line-height:1.4;opacity:.92;white-space:pre-line' }, i.isi) : null,
@@ -1525,7 +1564,7 @@ function papanScreen() {
       el('div', { class: 'grid2' },
         el('button', { class: 'btn', onclick: () => go('daftar', { f: 'semua' }) }, '🗂️ ' + L('Daftar tiket', 'All tickets')),
         el('button', { class: 'btn line', onclick: () => go('rekap') }, svg('chart', 20), L('Rekap', 'Recap')),
-        el('button', { class: 'btn wa', onclick: () => waOpen(waList(tk.filter(isOpen), L('Tiket aktif · Layanan LMSt ARK', 'Open tickets · LMSt ARK'))) }, lic('wa'), 'WhatsApp'),
+        el('button', { class: 'btn wa', onclick: () => waOpen(waList(tk.filter(isOpen), L('Tiket aktif · Halloo LMSt', 'Open tickets · Halloo LMSt'))) }, lic('wa'), 'WhatsApp'),
         el('button', { class: 'btn line', onclick: () => go('kelolainfo') }, svg('info', 20), L('Info', 'Info')),
         el('button', { class: 'btn line', style: 'grid-column:1/-1;background:#FFF1E6;border-color:#FBE0CC', onclick: () => go('sarantim') }, '💌 ' + L('Saran dan masukan', 'Feedback') + (S.tim.saranBaru ? ' · ' + S.tim.saranBaru + L(' baru', ' new') : '')),
         el('button', { class: 'btn line', style: 'grid-column:1/-1;background:#EEEAFE;border-color:#E2DCFB', onclick: () => go('kelolaark') }, '🎉 ' + L('Kabar baik & Kalender Event', 'Good news & Event calendar'))),
@@ -1618,7 +1657,7 @@ function daftarScreen() {
     const c = st => list.filter(t => t.status === st).length;
     sum.replaceChildren(list.length ? el('div', { class: 'note blue', style: 'font-weight:700;font-size:12.5px;padding:9px 12px' }, '📊 ' + list.length + L(' tiket', ' tickets') + ' · ✅ ' + c('Selesai') + ' · ⏳ ' + (c('Diproses') + c('Menunggu review')) + ' · 🆕 ' + c('Baru')) : '');
     box.replaceChildren(...(list.length ? list.slice(0, 300).map(t => ticketItem(t, () => go('tdetail', { no: t.no }), (isOpen(t) && !picsOf(t).length && poolOf(t).includes(S.me.nama)) ? ambilBtn(t) : komUnread(t) ? komTag(t) : isLate(t) ? pill('⏰ ' + L('Lewat target', 'Past target'), '#FCE4EA', '#8E3049') : null)) : [el('div', { class: 'empty' }, ic('check', 'var(--mint)', 'lg'), L('Tidak ada tiket di sini.', 'No tickets here.'))]));
-    shareB.onclick = () => waOpen(waList(list, L('Daftar tiket · Layanan LMSt ARK', 'Tickets · LMSt ARK')));
+    shareB.onclick = () => waOpen(waList(list, L('Daftar tiket · Halloo LMSt', 'Tickets · Halloo LMSt')));
   };
   ensureTim(fill);
   return shell([
@@ -1806,16 +1845,27 @@ function saranTimScreen() {
 
 function kelolaInfoScreen() {
   const box = el('div', { class: 'stack', style: 'gap:14px' }, loadingBox());
-  const F = S.p.F || (S.p.F = { id: '', jenis: 'Pengumuman', judul: '', isi: '', mulai: todayISO(), sampai: todayISO(), sematkan: false, link: '', dress: '' });
+  const F = S.p.F || (S.p.F = { id: '', jenis: 'Pengumuman', judul: '', isi: '', mulai: todayISO(), sampai: todayISO(), sematkan: false, link: '', dress: '', acara: 'tidak', acaraMulai: '', acaraSampai: '', jamMulai: '', jamSelesai: '' });
+  if (!F.acara) F.acara = !F.acaraMulai ? 'tidak' : (F.acaraSampai && F.acaraSampai > F.acaraMulai ? 'n' : '1');
+  // nilai acara yang benar-benar disimpan
+  const acaraOf = () => F.acara === 'tidak' ? { acaraMulai: '', acaraSampai: '', jamMulai: '', jamSelesai: '' }
+    : { acaraMulai: F.acaraMulai || '', acaraSampai: F.acara === 'n' ? (F.acaraSampai || '') : (F.acaraMulai || ''), jamMulai: F.jamMulai || '', jamSelesai: F.jamMulai ? (F.jamSelesai || '') : '' };
   const fill = () => {
     const today = todayISO();
     const list = (S.tim.info || []).slice().sort((a, b) => (b.sampai || '').localeCompare(a.sampai || ''));
     const stOf = i => i.sampai < today ? [L('Selesai', 'Ended'), '#EEF1F5', '#52657F'] : i.mulai > today ? [L('Terjadwal', 'Scheduled'), '#E3EDFC', '#2B4F94'] : [L('Tayang', 'Live'), '#DDF4EA', '#1F6E55'];
     const preview = el('div');
-    const drawPrev = () => { preview.replaceChildren(el('div', { style: 'border:1px dashed #B9CFF0;border-radius:18px;padding:4px 12px' }, infoRow({ jenis: F.jenis, judul: F.judul || L('Judul info', 'Info title'), isi: F.isi, mulai: F.mulai, link: F.link, dress: F.dress, lampiran: (F.lampiran || []).concat((F.unggah || []).map(u => ({ nama: u.nama, url: '#' }))) }, true))); };
+    const drawPrev = () => { preview.replaceChildren(el('div', { style: 'border:1px dashed #B9CFF0;border-radius:18px;padding:4px 12px' }, infoRow({ jenis: F.jenis, judul: F.judul || L('Judul info', 'Info title'), isi: F.isi, mulai: F.mulai, link: F.link, dress: F.dress, ...acaraOf(), lampiran: (F.lampiran || []).concat((F.unggah || []).map(u => ({ nama: u.nama, url: '#' }))) }, true))); };
     const inp = (k, type, lb, extra) => { const id = 'ki_' + k; const e = el(type === 'long' ? 'textarea' : 'input', Object.assign({ id, class: 'in', type: type === 'long' ? null : type, rows: type === 'long' ? 3 : null, value: F[k] || '', oninput: ev => { F[k] = ev.target.value; drawPrev(); }, onchange: ev => { F[k] = ev.target.value; drawPrev(); } }, extra || {})); return el('div', { class: 'field' }, el('label', { class: 'lbl', for: id }, lb), e); };
+    // tanggal acara: ikut menggeser "tampil sampai" bila masih lebih awal dari hari terakhir acara
+    const syncTampil = () => { const a = acaraOf(), end = a.acaraSampai || a.acaraMulai; if (end && (!F.sampai || F.sampai < end)) { F.sampai = end; const e = document.getElementById('ki_sampai'); if (e) e.value = end; } };
+    const onAcara = k => ev => { F[k] = ev.target.value; syncTampil(); drawPrev(); };
     const save = el('button', { class: 'btn', onclick: () => busy(save, async () => {
-      const r = await api({ action: 'info_save', id: F.id, jenis: F.jenis, judul: F.judul, isi: F.isi, mulai: F.mulai, sampai: F.sampai, sematkan: F.sematkan, link: F.link, dress: F.dress });
+      const a = acaraOf();
+      if (F.acara !== 'tidak' && !a.acaraMulai) throw new Error(L('Isi tanggal acaranya dulu', 'Fill in the event date'));
+      if (F.acara === 'n' && (!a.acaraSampai || a.acaraSampai <= a.acaraMulai)) throw new Error(L('Untuk acara beberapa hari, tanggal selesai harus setelah tanggal mulai', 'For a multi-day event, the end date must be after the start date'));
+      if (a.jamMulai && a.jamSelesai && a.jamSelesai <= a.jamMulai) throw new Error(L('Jam selesai harus setelah jam mulai', 'End time must be after start time'));
+      const r = await api({ action: 'info_save', id: F.id, jenis: F.jenis, judul: F.judul, isi: F.isi, mulai: F.mulai, sampai: F.sampai, sematkan: F.sematkan, link: F.link, dress: F.dress, ...a });
       S.tim.info = r.info; S.p.F = null; go('kelolainfo', {}, true); toast(L('Info ditayangkan', 'Info published'));
     }) }, F.id ? L('Simpan perubahan', 'Save changes') : L('Tayangkan info', 'Publish'));
     drawPrev();
@@ -1823,7 +1873,7 @@ function kelolaInfoScreen() {
       el('div', { class: 'card', style: 'gap:4px' }, el('span', { class: 'sec' }, L('Info yang ada', 'Current info')),
         list.length ? list.slice(0, 12).map((i, n) => { const s = stOf(i); return el('div', { style: 'display:flex;gap:12px;align-items:center;padding:12px 0;' + (n ? 'border-top:1px solid var(--line)' : '') },
           ic(infoSt(i.jenis)[0], infoSt(i.jenis)[1], 'sm'),
-          el('div', { class: 'grow stack', style: 'gap:2px' }, el('b', { style: 'font-size:14px' }, i.judul), el('span', { class: 'hint' }, fmtD(i.mulai) + ' – ' + fmtD(i.sampai, true) + (i.sematkan ? L(' · disematkan', ' · pinned') : ''))),
+          el('div', { class: 'grow stack', style: 'gap:2px' }, el('b', { style: 'font-size:14px' }, i.judul), el('span', { class: 'hint' }, (infoWaktu(i) ? '🗓️ ' + infoWaktu(i).tgl + (infoWaktu(i).jam ? ' · ' + infoWaktu(i).jam : '') + ' · ' : '') + L('tampil ', 'shown ') + fmtD(i.mulai) + ' – ' + fmtD(i.sampai, true) + (i.sematkan ? L(' · disematkan', ' · pinned') : ''))),
           el('div', { class: 'stack', style: 'gap:4px;align-items:flex-end' }, pill(s[0], s[1], s[2]),
             el('div', { class: 'row', style: 'gap:10px' },
               el('button', { style: 'border:0;background:none;color:var(--pri);font-weight:800;font-size:12.5px;cursor:pointer;padding:4px 0', onclick: () => { S.p.F = Object.assign({}, i, { lampiran: (i.lampiran || []).slice(), unggah: [] }); go('kelolainfo', { F: S.p.F }, true); } }, L('Ubah', 'Edit')),
@@ -1834,7 +1884,16 @@ function kelolaInfoScreen() {
           Object.keys(INFO_STYLE).map(j => el('button', { class: 'chipbtn' + (F.jenis === j ? ' on' : ''), 'aria-pressed': F.jenis === j ? 'true' : 'false', onclick: () => { F.jenis = j; fill(); } }, EMO[INFO_STYLE[j][0]] + ' ' + L(j, INFO_EN[j]))))),
         inp('judul', 'text', L('Judul', 'Title'), { maxlength: '80', placeholder: L('Misalnya WFH serentak Jumat, 12 Desember', 'E.g. Remote work on Friday') }),
         inp('isi', 'long', L('Isi info', 'Details'), { placeholder: L('Detail yang perlu diketahui pegawai', 'What employees should know') }),
+        el('div', { class: 'secthead' }, ic('cal', 'var(--pri-l)', 'sm'), el('span', { class: 'sec' }, L('Tanggal acara', 'Event date'))),
+        el('div', { class: 'field' }, el('span', { class: 'lbl', id: 'kac' }, L('Ada tanggal acaranya?', 'Is there an event date?')), el('div', { class: 'chips', role: 'group', 'aria-labelledby': 'kac', style: 'grid-template-columns:repeat(3,minmax(0,1fr))' },
+          [['tidak', L('Tidak ada', 'None')], ['1', L('1 hari', '1 day')], ['n', L('Beberapa hari', 'Several days')]].map(([v, t]) => el('button', { type: 'button', class: 'chipbtn' + (F.acara === v ? ' on' : ''), 'aria-pressed': F.acara === v ? 'true' : 'false', onclick: () => { F.acara = v; if (v === 'n' && F.acaraMulai && !(F.acaraSampai > F.acaraMulai)) F.acaraSampai = ''; syncTampil(); fill(); } }, t)))),
+        F.acara === '1' ? inp('acaraMulai', 'date', L('Tanggal acara', 'Event date'), { oninput: onAcara('acaraMulai'), onchange: onAcara('acaraMulai') }) : null,
+        F.acara === 'n' ? el('div', { class: 'grid2' }, inp('acaraMulai', 'date', L('Dari tanggal', 'From'), { oninput: onAcara('acaraMulai'), onchange: onAcara('acaraMulai') }), inp('acaraSampai', 'date', L('Sampai tanggal', 'Until'), { oninput: onAcara('acaraSampai'), onchange: onAcara('acaraSampai') })) : null,
+        F.acara !== 'tidak' ? el('div', { class: 'grid2' }, inp('jamMulai', 'time', L('Jam mulai (opsional)', 'Start time (optional)'), { oninput: onAcara('jamMulai'), onchange: onAcara('jamMulai') }), inp('jamSelesai', 'time', L('Jam selesai (opsional)', 'End time (optional)'), { oninput: onAcara('jamSelesai'), onchange: onAcara('jamSelesai') })) : null,
+        F.acara !== 'tidak' ? el('span', { class: 'hint', style: 'margin-top:-6px' }, L('Jam dalam WIB. Kosongkan bila seharian (misalnya Libur atau WFH). Jam selesai kosong = "sampai selesai". Pegawai bisa menyimpan acara ke kalender HP.', 'Times in WIB. Leave empty for all-day items. No end time = "until finished". Staff can add the event to their phone calendar.')) : null,
+        el('div', { class: 'secthead' }, ic('clock', 'var(--pri-l)', 'sm'), el('span', { class: 'sec' }, L('Tampil di aplikasi', 'Shown in the app'))),
         el('div', { class: 'grid2' }, inp('mulai', 'date', L('Tampil mulai', 'Show from')), inp('sampai', 'date', L('Sampai', 'Until'))),
+        el('span', { class: 'hint', style: 'margin-top:-6px' }, L('Kapan info ini muncul di aplikasi. Bila ada tanggal acara, "sampai" otomatis ikut hari terakhir acara.', 'When this info appears in the app. With an event date, "until" follows the last event day.')),
         inp('link', 'url', '🔗 Link ' + L('(opsional)', '(optional)'), { placeholder: 'https://…' }),
         inp('dress', 'text', '👔 Dress code ' + L('(opsional)', '(optional)'), { maxlength: '100', placeholder: L('Misalnya PDH batik', 'E.g. batik') }),
         el('label', { class: 'between', style: 'background:var(--bg);border-radius:14px;padding:12px;cursor:pointer' }, el('span', { class: 'stack', style: 'gap:0' }, el('b', { style: 'font-size:14px' }, L('Sematkan di paling atas', 'Pin to top')), el('span', { class: 'hint' }, L('Untuk info penting', 'For important info'))),
@@ -1952,7 +2011,7 @@ function rekapScreen() {
   return shell([el('div', { class: 'top' }, backBtn(), el('label', { for: 'bln', class: 'lbl', style: 'position:absolute;left:-9999px' }, L('Bulan', 'Month')), sel), el('h1', { class: 'h1', style: 'font-size:24px' }, L('Rekap bulanan', 'Monthly recap') + ' 📊'), box], 'tim');
 }
 function waRekap(R) {
-  const out = ['📊 *Rekap Layanan LMSt ARK · ' + monthLabel(R.ym, 'id') + '*', '🎫 Tiket: ' + R.total + ' · ✅ Selesai: ' + R.selesai + ' · ⏰ Tepat waktu: ' + pct(R.tepat) + ' · ⭐ Rating: ' + (R.nRating ? R.rating.toFixed(1).replace('.', ',') : '-'), ''];
+  const out = ['📊 *Rekap Halloo LMSt · ' + monthLabel(R.ym, 'id') + '*', '🎫 Tiket: ' + R.total + ' · ✅ Selesai: ' + R.selesai + ' · ⏰ Tepat waktu: ' + pct(R.tepat) + ' · ⭐ Rating: ' + (R.nRating ? R.rating.toFixed(1).replace('.', ',') : '-'), ''];
   out.push('🧰 _Per layanan_'); R.layanan.forEach(([k, n]) => out.push('• ' + (LAY_EMO[k] || '📌') + ' ' + layName(k) + ': ' + n));
   out.push('', '🙋 _Per PIC_'); R.per.filter(p => p.total).forEach(p => out.push('• ' + p.nama + ': ' + p.total + ' tiket, selesai ' + p.selesai + ', tepat ' + pct(p.tepat) + ', rating ' + (p.nRating ? p.rating.toFixed(1).replace('.', ',') : '-')));
   return out.join('\n');
@@ -2070,7 +2129,7 @@ const KAB_JENIS = Object.keys(KABAR_ST).slice(1);
 const EV_JENIS = [['Event flagship', 'Flagship event', 'ev_flagship', '#FFF4D6', '#C98A00'], ['Konsinyering', 'Retreat', 'ev_konsinyering', '#DDF4EA', '#1F9E7C'], ['Program budaya', 'Culture program', 'ev_budaya', '#EEEAFE', '#6A5ACD'], ['Perayaan', 'Celebration', 'ev_perayaan', '#FFE6F0', '#C2185B'], ['Lainnya', 'Other', 'ev_lainnya', '#E3EDFC', '#3F6FC2']];
 const evJ = j => EV_JENIS.filter(x => x[0] === j)[0] || EV_JENIS[4];
 const fmtBln = s => { const m = /^(\d{4})-(\d{2})/.exec(s || ''); return m ? BULAN[LANG][+m[2] - 1] + ' ' + m[1] : (s || ''); };
-const WA_FOOT = '\n\n_Info ARK · Layanan LMSt ARK_';
+const WA_FOOT = '\n\n_Info ARK · Halloo LMSt_';
 function waMini(fn, label) { return el('button', { class: 'iconbtn', 'aria-label': label || L('Bagikan ke WhatsApp', 'Share to WhatsApp'), style: 'background:#25A35A;border-color:#25A35A;width:44px;height:44px;flex:none', onclick: fn }, lic('wa', 20)); }
 async function loadFeed() { const r = await api({ action: 'ark_feed' }); S.feed = r; return r; }
 
@@ -2121,11 +2180,11 @@ function pollBars(opsi, counts, mine) {
       el('div', { 'aria-hidden': 'true', style: 'height:12px;border-radius:6px;background:#E6EEFA;overflow:hidden' }, el('div', { style: `width:${pc}%;height:100%;border-radius:6px;background:${me ? 'var(--pri)' : '#9DB8E8'}` })));
   }));
 }
-const pesertaTxt = p => p.includes('Semua') ? L('seluruh ARK', 'all of ARK') : p.join(' · ');
+const pesertaTxt = p => p.includes('Semua') ? L('seluruh ARK', 'all of ARK') : p.join(' + ');
 function pollWA(p, withRes) {
-  let t = '🗳️ *' + L('Polling ARK', 'ARK poll') + '*\n\n*' + p.q + '*\n';
+  let t = '🗳️ *' + L('Polling ARK', 'ARK poll') + '*' + (p.peserta && !p.peserta.includes('Semua') ? '\n👥 ' + L('Untuk ', 'For ') + pesertaTxt(p.peserta) : '') + '\n\n*' + p.q + '*\n';
   if (withRes && p.counts) { const tot = p.counts.reduce((a, b) => a + b, 0) || 1; t += p.opsi.map((o, i) => '• ' + o + ': ' + Math.round(p.counts[i] * 100 / tot) + '%').join('\n') + '\n👥 ' + p.total + L(' suara', ' votes'); }
-  else t += p.opsi.map(o => '• ' + o).join('\n') + '\n\n' + L('Yuk ikut memilih di aplikasi Layanan LMSt ARK, menu Info ARK. ⏳ Ditutup ', 'Vote in the LMSt ARK app, Info ARK tab. ⏳ Closes ') + fmtD(p.selesai, true);
+  else t += p.opsi.map(o => '• ' + o).join('\n') + '\n\n' + L('Yuk ikut memilih di aplikasi Halloo LMSt, menu Info ARK. ⏳ Ditutup ', 'Vote in the Halloo LMSt app, Info ARK tab. ⏳ Closes ') + fmtD(p.selesai, true);
   return t + WA_FOOT;
 }
 function pollCard(p, redraw) {
@@ -2411,9 +2470,11 @@ function kelolaArkScreen() {
               P.opsi.length > 2 ? el('button', { class: 'iconbtn', 'aria-label': L('Hapus pilihan ', 'Remove option ') + (i + 1), onclick: () => { P.opsi.splice(i, 1); fill(); } }, '✕') : null)),
             P.opsi.length < 5 ? el('button', { class: 'btn line sm', onclick: () => { P.opsi.push(''); fill(); } }, '➕ ' + L('Tambah pilihan', 'Add option')) : null),
           el('div', { class: 'field' }, el('span', { class: 'lbl' }, L('Siapa yang bisa ikut?', 'Who can vote?')),
+            el('span', { class: 'hint', style: 'margin:-2px 0 4px' }, L('Boleh pilih lebih dari satu satker, misalnya DPAI + DRPK.', 'You can pick more than one unit, e.g. DPAI + DRPK.')),
             chipsOf([['Semua', L('Semua ARK', 'All of ARK')]].concat(sats.map(s => [s, s])), P.peserta, v => {
               if (v === 'Semua') P.peserta = ['Semua']; else { P.peserta = P.peserta.filter(x => x !== 'Semua'); const i = P.peserta.indexOf(v); i >= 0 ? P.peserta.splice(i, 1) : P.peserta.push(v); if (!P.peserta.length) P.peserta = ['Semua']; }
-              fill(); })),
+              fill(); }),
+            el('div', { class: 'note blue', style: 'margin-top:8px' }, el('span', {}, '🗳️ ' + L('Yang bisa ikut: ', 'Who can vote: '), el('b', {}, pesertaTxt(P.peserta)), (() => { const c = (S.kelola && S.kelola.satkerCount) || null; if (!c) return null; const n = P.peserta.includes('Semua') ? Object.keys(c).reduce((a, k) => a + c[k], 0) : P.peserta.reduce((a, k) => a + (c[k] || 0), 0); return ' · ± ' + n + L(' pegawai', ' staff'); })()))),
           el('div', { class: 'grid2' }, inpOf(P, 'mulai', 'date', L('Mulai', 'Opens')), inpOf(P, 'selesai', 'date', L('Ditutup', 'Closes'))),
           el('div', { class: 'field' }, el('span', { class: 'lbl' }, L('Hasil terlihat oleh pegawai', 'Results visible to staff')), chipsOf([['pilih', L('Setelah memilih', 'After voting')], ['tutup', L('Setelah ditutup', 'After closing')]], P.hasil, v => { P.hasil = v; fill(); })),
           sw('anonim', '🙈 ' + L('Anonim', 'Anonymous'), L('Tim tidak melihat siapa memilih apa', 'The team cannot see who voted for what')),

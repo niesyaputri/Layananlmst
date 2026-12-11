@@ -221,7 +221,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#F6B98E"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.2';
+const VERSI = '3.9.3';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -994,6 +994,24 @@ function layananScreen() {
 
 /* ============ FORMULIR ============ */
 let FORM = null;
+/* ============ CHECKLIST FASILITAS (Mutasi Pegawai) ============ */
+function clCard(t, canTick) {
+  const cl = (t.data && Array.isArray(t.data._cl)) ? t.data._cl : [];
+  if (!cl.length) return null;
+  const siap = cl.filter(x => x.ok).length;
+  const keluar = t.data.jenis === 'Mutasi Keluar';
+  const judul = keluar ? L('Fasilitas yang dikembalikan', 'Facilities to return') : L('Fasilitas yang disiapkan', 'Facilities to prepare');
+  const items = cl.map((x, i) => {
+    const mark = el('span', { 'aria-hidden': 'true', style: 'font-size:18px;width:22px;text-align:center' }, x.ok ? '✅' : '⬜');
+    const txt = el('span', { class: 'grow', style: x.ok ? 'color:var(--muted)' : '' }, x.t);
+    if (!canTick) return el('div', { class: 'row', style: 'gap:10px;padding:6px 0' }, mark, txt);
+    const b = el('button', { class: 'item', role: 'checkbox', 'aria-checked': x.ok ? 'true' : 'false', style: 'gap:10px;min-height:48px', onclick: () => doAct(b, t, 'centang', { i, value: !x.ok }) }, mark, txt);
+    return b;
+  });
+  return el('div', { class: 'card', style: 'gap:6px' },
+    el('div', { class: 'row', style: 'gap:8px' }, el('span', { class: 'sec grow' }, '🧾 ' + judul), pill(siap + '/' + cl.length + ' ' + (keluar ? L('beres', 'done') : L('siap', 'ready')), siap === cl.length ? '#DDF4EA' : '#EEF1F5', siap === cl.length ? '#1F6B4A' : '#52657F')),
+    items);
+}
 function formScreen() {
   const kode = S.p.kode, lay = layByKode(kode);
   if (!lay || !FORMS[kode] || !S.untuk) return berandaScreen();
@@ -1005,9 +1023,14 @@ function formScreen() {
   }
   const F = FORM;
   const box = el('div', { class: 'card', style: 'gap:14px' });
+  const bolehTugas = kode === 'mutasipeg' && S.me && S.me.kabag;
+  if (bolehTugas && !S.tim) loadTim().then(() => { if (S.screen === 'form') draw(); }).catch(() => {});
+  const tugasF = () => bolehTugas && S.tim && S.tim.tim.length ? { k: '_tugas', l: ['Tugaskan langsung ke PIC (opsional)', 'Assign PICs now (optional)'], t: 'multi', cols: 2, opt: O(...S.tim.tim.map(m => m.nama)),
+    hint: ['Khusus Kepala Bagian, perlu PIN. Orang pertama yang kamu pilih menjadi project leader. Kosongkan bila cukup masuk ke tim satker.', 'Head only, needs the PIN. The first person you pick leads. Leave empty to send it to the unit team.'] } : null;
   const draw = () => {
     FID = 0;
-    box.replaceChildren(...FORMS[kode].filter(f => visible(f, F.vals)).map(f => fieldEl(f, F, draw)));
+    const tf = tugasF();
+    box.replaceChildren(...FORMS[kode].filter(f => visible(f, F.vals)).map(f => fieldEl(f, F, draw)), ...(tf ? [fieldEl(tf, F, draw)] : []));
     if (kode === 'ruang') checkClash();
   };
   let ct;
@@ -1045,11 +1068,15 @@ function formScreen() {
       w = window.open(link, '_blank', 'noopener');
     }
     const s = summarize(kode, F.vals);
-    busy(btn, async () => {
-      const r = await api({ action: 'submit', layanan: kode, untuk: S.untuk, data: s.data, ringkas: s.lines, via: viaLink ? 'link' : '' });
-      FORM = null; S.mine = null;
-      go('sukses', { no: r.no, target: r.target, tim: r.tim, kode, viaLink, untuk: S.untuk, lines: s.lines }, true);
+    const pics = bolehTugas && Array.isArray(F.vals._tugas) ? F.vals._tugas.slice(0, 6) : [];
+    const kirim = () => busy(btn, async () => {
+      const body = { action: 'submit', layanan: kode, untuk: S.untuk, data: s.data, ringkas: s.lines, via: viaLink ? 'link' : '' };
+      if (pics.length) { body.pics = pics; body.pinKabag = S.pinKabag; }
+      const r = await api(body);
+      FORM = null; S.mine = null; if (pics.length) S.tim = null;
+      go('sukses', { no: r.no, target: r.target, tim: r.tim, pic: r.pic || [], kode, viaLink, untuk: S.untuk, lines: s.lines }, true);
     }).then(() => { if (w && S.screen !== 'sukses') toast(L('Tiket belum terbuat, coba kirim lagi.', 'Ticket not created, try again.'), true); });
+    if (pics.length) withKabag(kirim); else kirim();
   };
   return shell([
     el('div', { class: 'top' }, backBtn(), satkerChip()),
@@ -1070,7 +1097,7 @@ function suksesScreen() {
       el('div', { class: 'fr', style: 'background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 20px;font-size:22px;color:var(--pri-d)' }, p.no)),
     el('div', { class: 'card', style: 'gap:0' },
       kv(L('Layanan', 'Service'), layName(p.kode)), kv(L('Untuk satker', 'For unit'), p.untuk),
-      kv(L('Ditangani', 'Handled by'), p.tim && p.tim.length ? L('Tim ', 'Team ') + p.tim.map(short).join(', ') : L('Kepala Bagian menentukan PIC', 'The head assigns a PIC')),
+      kv(L('Ditangani', 'Handled by'), p.pic && p.pic.length ? 'PIC ' + p.pic.map(short).join(', ') : p.tim && p.tim.length ? L('Tim ', 'Team ') + p.tim.map(short).join(', ') : L('Kepala Bagian menentukan PIC', 'The head assigns a PIC')),
       kv(L('Target selesai', 'Target'), fmtD(p.target, true))),
     p.viaLink ? el('button', { class: 'btn ghost', onclick: () => { let l = String(S.boot.linkUpdate || ''); if (!/^https?:\/\//.test(l)) l = 'https://' + l; window.open(l, '_blank', 'noopener'); } }, L('Buka formulir Microsoft', 'Open Microsoft form')) : null,
     el('button', { class: 'btn wa', onclick: () => waOpen(waTicketNew(p)) }, lic('wa'), L('Bagikan ke WhatsApp', 'Share to WhatsApp')),
@@ -1199,6 +1226,7 @@ function mdetailScreen() {
     isShared(t) ? el('div', { class: 'note blue' }, '👥', el('span', {}, L('Dibagikan oleh ', 'Shared by ') + t.nama + L('. Kamu bisa memantau dan ikut chat.', '. You can follow and chat.'))) : null,
     komCard(t, false),
     rekanCard(t),
+    clCard(t, false),
     isShared(t) ? null : rateBox,
     el('div', { class: 'card', style: 'gap:0' }, el('span', { class: 'sec', style: 'margin-bottom:6px' }, '📝 ' + L('Isian', 'Details')), rows),
     el('div', { class: 'card' }, el('span', { class: 'sec' }, '🕒 ' + L('Riwayat', 'History')), el('div', { class: 'tl' }, t.riwayat.slice().reverse().map(h => el('div', { class: 'ev' }, el('span', { class: 'dot' }), el('div', { class: 'stack', style: 'gap:1px' }, el('b', {}, h.aksi), el('span', { class: 'small' }, h.oleh + ' · ' + fmtDT(h.t))))))),
@@ -1728,6 +1756,7 @@ function tdetailScreen() {
       el('div', { class: 'stack' }, A),
       (t.dibagikan || []).length ? el('div', { class: 'note blue' }, '👥', el('span', {}, L('Dipantau juga oleh rekan pemohon: ', 'Also followed by: ') + t.dibagikan.join(', '))) : null,
       komCard(t, true),
+      clCard(t, open && (canAct || pool.includes(me.nama))),
       el('div', { class: 'card', style: 'gap:0' }, el('span', { class: 'sec', style: 'margin-bottom:6px' }, L('Isian', 'Details')), rows),
       t.rating ? el('div', { class: 'card' }, el('span', { class: 'sec' }, L('Rating pemohon', 'Requester rating')), el('div', { class: 'row', style: 'gap:2px' }, Array.from({ length: t.rating }, () => svg('star', 20))), t.komentar ? el('span', { class: 'hint' }, '“' + t.komentar + '”') : null) : null,
       el('div', { class: 'card' }, el('span', { class: 'sec' }, L('Riwayat', 'History')), el('div', { class: 'tl' }, t.riwayat.slice().reverse().map(h => el('div', { class: 'ev' }, el('span', { class: 'dot' }), el('div', { class: 'stack', style: 'gap:1px' }, el('b', {}, h.aksi, h.pub ? null : el('span', { class: 'small' }, L(' · internal', ' · internal'))), el('span', { class: 'small' }, h.oleh + ' · ' + fmtDT(h.t))))))),

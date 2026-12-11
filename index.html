@@ -86,7 +86,7 @@ input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;
 .note.blue{background:var(--pri-l);color:var(--pri-d)}
 .secthead{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:var(--ink);text-align:center;min-height:108px;font-weight:800;font-size:12.5px;line-height:1.25}
-.sat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;cursor:pointer;color:var(--ink)}
+.sat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--ink)}
 .sat b{font-size:16px}
 .item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:left;color:var(--ink);width:100%}
 .list{display:flex;flex-direction:column;gap:10px}
@@ -221,7 +221,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#F6B98E"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.1';
+const VERSI = '3.9.2';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -246,7 +246,7 @@ const STATUS = {
   'Tidak bisa diproses': ['#FCE4EA', '#8E3049', 'Cannot be processed', '🚫'],
   'Dibatalkan': ['#EEF1F5', '#52657F', 'Cancelled', '❌']
 };
-const LAY_EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', aplikasi: '🧩', event: '🎉', lainnya: '💬' };
+const LAY_EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', aplikasi: '🧩', event: '🎉', mutasipeg: '🤝', lainnya: '💬' };
 const FINAL = ['Selesai', 'Tidak bisa diproses', 'Dibatalkan'];
 const SATKER = {
   'DPAI': ['dpai', '#E0EEFF', 'Departemen Audit Internal', 'Internal Audit Department'],
@@ -255,7 +255,7 @@ const SATKER = {
   'LMSt ARK': ['lmst', '#FFE6D9', 'Layanan Manajemen Strategis', 'Strategic Management Services'],
   'Depkom ARK': ['depkom', '#E0EEFF', 'Lintas satker di ARK', 'Across ARK units']
 };
-const LAY_BG = { ruang: '#E0EEFF', hotel: '#EEEAFE', tiket: '#DDF4EA', konsumsi: '#FFE6D9', update: '#FCE4EA', kebutuhan: '#E6F4EA', jemput: '#E0EEFF', konsultasi: '#E8F2FD', aset: '#E0EEFF', pinjam: '#FFE6D9', arsip: '#FFF4D6', locker: '#FFE6D9', aksesdata: '#DDF4EA', akses: '#EEEAFE', aplikasi: '#E8F2FD', event: '#FFF4D6', lainnya: '#EEF1F5' };
+const LAY_BG = { ruang: '#E0EEFF', hotel: '#EEEAFE', tiket: '#DDF4EA', konsumsi: '#FFE6D9', update: '#FCE4EA', kebutuhan: '#E6F4EA', jemput: '#E0EEFF', konsultasi: '#E8F2FD', aset: '#E0EEFF', pinjam: '#FFE6D9', arsip: '#FFF4D6', locker: '#FFE6D9', aksesdata: '#DDF4EA', akses: '#EEEAFE', aplikasi: '#E8F2FD', event: '#FFF4D6', mutasipeg: '#DDF4EA', lainnya: '#EEF1F5' };
 const AV_BG = ['#C9C0F2', '#FFD0B8', '#A8E3CB', '#B5D4FA', '#F7A9BC', '#FFE29A'];
 
 /* ============ DOM ============ */
@@ -285,7 +285,7 @@ function svg(name, size) {
   s.innerHTML = IC[name] || IC.lainnya;
   return s;
 }
-const EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', data: '🪪', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', aplikasi: '🧩', event: '🎉', lainnya: '💬', dpai: '🔍', drpk: '🛡️', dpik: '⚖️', lmst: '🧭', depkom: '🌐', buat: '📝', mine: '📋', ark: '🏛️', arkc: '🏛️', infoark: '📚', tim: '👥', saya: '✨', info: '📣', cal: '📅', clock: '🕒', pin: '📌', loc: '📍', send: '📤', phone: '📞', warn: '⚠️', ban: '🚫', star: '⭐', check: '✅', gear: '⚙️', new: '🆕', doc: '📄', tool: '🛠️', city: '🏙️', key: '🔑', bulb: '💡', person: '👤', people: '👥', lock: '🔒', eye: '👁️', mobile: '📱', bell: '🔔', target: '🎯', refresh: '🔁', chart: '📊', fire: '🔥', mail: '✉️', plate: '🍽️', suitcase: '🧳', search: '🔍', compass: '🧭', cake: '🎂', medal: '🏅', glow: '🌟', party: '🎉', chat: '💬', tent: '🎪', upacara: '🎖️', webinar: '🎤', wfh: '🏠', libur: '🏖️', pengumuman: '📣', penting: '⚠️', ultah: '🎂', pangkat: '📈', promosi: '🌟', mutasi: '🔄', tubel: '🎓', award: '🏅', awardsatker: '🏆', ev_flagship: '🌟', ev_konsinyering: '🏕️', ev_budaya: '🎨', ev_perayaan: '🥳', ev_lainnya: '✨', poll: '🗳️', wa: '💬', numpad: '🔢', see: '👀', globe: '🌐', shield: '🛡️', scale: '⚖️' };
+const EMO = { ruang: '🏢', hotel: '🏨', tiket: '✈️', konsumsi: '🍔', data: '🪪', update: '🪪', kebutuhan: '☕', jemput: '🚘', konsultasi: '🗓️', aset: '💻', pinjam: '📦', arsip: '📁', locker: '🔐', aksesdata: '🗂️', akses: '🚪', aplikasi: '🧩', event: '🎉', lainnya: '💬', dpai: '🔍', drpk: '🛡️', dpik: '⚖️', lmst: '🧭', depkom: '🌐', buat: '📝', mine: '📋', ark: '🏛️', arkc: '🏛️', infoark: '📚', tim: '👥', saya: '✨', info: '📣', cal: '📅', clock: '🕒', pin: '📌', loc: '📍', send: '📤', phone: '📞', warn: '⚠️', ban: '🚫', star: '⭐', check: '✅', gear: '⚙️', new: '🆕', doc: '📄', tool: '🛠️', city: '🏙️', key: '🔑', bulb: '💡', person: '👤', people: '👥', lock: '🔒', eye: '👁️', mobile: '📱', bell: '🔔', target: '🎯', refresh: '🔁', chart: '📊', fire: '🔥', mail: '✉️', plate: '🍽️', suitcase: '🧳', search: '🔍', compass: '🧭', cake: '🎂', medal: '🏅', glow: '🌟', party: '🎉', chat: '💬', tent: '🎪', upacara: '🎖️', webinar: '🎤', wfh: '🏠', libur: '🏖️', pengumuman: '📣', penting: '⚠️', ultah: '🎂', pangkat: '📈', promosi: '🌟', mutasi: '🔄', tubel: '🎓', award: '🏅', awardsatker: '🏆', ev_flagship: '🌟', ev_konsinyering: '🏕️', ev_budaya: '🎨', ev_perayaan: '🥳', ev_lainnya: '✨', mutasipeg: '🤝', poll: '🗳️', wa: '💬', numpad: '🔢', see: '👀', globe: '🌐', shield: '🛡️', scale: '⚖️' };
 const emo = name => el('span', { class: 'emo', 'aria-hidden': 'true' }, EMO[name] || '💬');
 function ic(name, bg, cls) { return el('span', { class: 'ic ' + (cls || ''), style: 'background:' + (bg || 'var(--pri-l)') }, EMO[name] ? emo(name) : svg(name)); }
 const LINE_IC = {
@@ -524,6 +524,15 @@ const FORMS = {
     { k: 'keterangan', l: ['Keterangan singkat', 'Short description'], t: 'long', ph: ['Misalnya: lulus S2, sertifikat baru', 'E.g. finished master degree, new certificate'], hint: ['Tanpa nomor identitas atau nomor rekening.', 'No ID or account numbers.'] },
     { t: 'section', l: ['Cara menyampaikan dokumen', 'How to send documents'], ic: 'mail' },
     { k: 'cara', l: ['Pilih cara', 'Choose'], t: 'chips', cols: 1, req: true, opt: O(['Unggah lewat formulir Microsoft', 'Upload via Microsoft form'], ['Serahkan langsung ke LMSt ARK', 'Hand directly to LMSt ARK']) }
+  ],
+  mutasipeg: [
+    { k: 'jenis', l: ['Jenis mutasi', 'Transfer type'], t: 'chips', cols: 2, req: true, opt: O(['Mutasi Masuk', 'Transfer in'], ['Mutasi Keluar', 'Transfer out']) },
+    { k: 'nama', l: ['Nama pegawai', 'Employee name'], t: 'text', req: true },
+    { k: 'efektif_masuk', l: ['Efektif Mutasi Masuk', 'Transfer-in effective date'], t: 'date', req: true, show: v => v.jenis === 'Mutasi Masuk' },
+    { k: 'efektif_keluar', l: ['Efektif Mutasi Keluar', 'Transfer-out effective date'], t: 'date', req: true, show: v => v.jenis === 'Mutasi Keluar' },
+    { k: 'fasilitas', l: ['Fasilitas', 'Facilities'], t: 'multi', cols: 3, req: true, opt: O(['Meja', 'Desk'], 'Locker', ['Akses Gedung', 'Building access'], 'ID Card', 'Laptop', 'BAST', ['Lainnya', 'Other']), hint: ['Boleh pilih lebih dari satu.', 'You can choose more than one.'] },
+    { k: 'fasilitas_lain', l: ['Fasilitas lainnya', 'Other facilities'], t: 'text', req: true, ph: ['Tulis di sini', 'Write here'], show: v => Array.isArray(v.fasilitas) && v.fasilitas.includes('Lainnya') },
+    { k: 'ket', l: ['Keterangan (opsional)', 'Notes (optional)'], t: 'long', hint: ['Jangan tulis NIK, nomor rekening, atau data pribadi lain.', 'Do not write ID numbers, bank accounts or other personal data.'] }
   ],
   jemput: [
     { t: 'note', tone: 'blue', ic: 'shield', l: ['Demi keamanan pimpinan, <b>detail tidak ditulis di aplikasi</b>. Setelah kamu mengajukan, tim LMSt ARK akan <b>menghubungimu lewat telepon</b> untuk menanyakan nama pimpinan, lokasi, dan jadwal lengkap.', 'For leadership security, <b>details are not written in the app</b>. After you submit, the LMSt ARK team will <b>call you</b> to ask for the leader, locations and full schedule.'] },
@@ -962,7 +971,7 @@ function saranScreen() {
     hist
   ], 'buat');
 }
-const LAY_ORD = ['ruang', 'hotel', 'tiket', 'jemput', 'konsumsi', 'update', 'kebutuhan', 'aset', 'pinjam', 'arsip', 'locker', 'aksesdata', 'akses', 'aplikasi', 'event', 'lainnya'];
+const LAY_ORD = ['ruang', 'hotel', 'tiket', 'jemput', 'konsumsi', 'update', 'mutasipeg', 'kebutuhan', 'aset', 'pinjam', 'arsip', 'locker', 'aksesdata', 'akses', 'aplikasi', 'event', 'lainnya'];
 const layOrd = k => { const i = LAY_ORD.indexOf(k); return i < 0 ? 99 : i; };
 const layIcon = k => { const l = layByKode(k); return (l && l.ikon) || k; };
 function pesanLagi(t) {

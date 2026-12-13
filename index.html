@@ -76,6 +76,15 @@ input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;
 .chips{display:grid;gap:8px}
 .chipbtn{min-height:46px;padding:7px 10px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--muted2);font-weight:700;font-size:14px;line-height:1.25;cursor:pointer}
 .chipbtn.on{border:2px solid var(--pri);background:var(--pri-l);color:var(--pri-d);font-weight:800}
+.chipbtn .chipsub{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.chipbtn.on .chipsub{color:var(--pri-d)}
+.chips.ruang41{padding:10px;border-radius:16px;background:#F2F7FE;border:1px dashed var(--pri-m)}
+.note.peach{background:var(--peach);color:var(--peach-d)}
+.jr-day{display:flex;flex-direction:column;gap:8px}
+.jr-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.jr-item{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink);width:100%;font-family:inherit}
+.jr-time{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:15px;color:var(--pri-d);line-height:1.2}
+.jr-empty{font-size:12.5px;color:var(--muted);padding:2px 4px 4px}
 .panduan{background:var(--butter);color:var(--butter-d);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45}
 .panduan.blue{background:#E8F2FD;color:var(--pri-d)}
 .panduan li{display:flex;gap:8px;align-items:flex-start}
@@ -221,7 +230,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#F6B98E"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.3';
+const VERSI = '3.9.5';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -438,6 +447,50 @@ function shell(kids, active) {
 const O = (...a) => a.map(x => Array.isArray(x) ? x : [x, x]);
 const YT = O(['Ya', 'Yes'], ['Tidak', 'No']);
 const GEDUNG = O('BI MRP', 'Gd. Soemitro', 'Wisma Mulia 1', 'Wisma Mulia 2');
+/* Ruang rapat kantor baru (Wisma Mulia 1, Lantai 41). Nama harus sama dengan daftar RUANG di layar TV. */
+const LOK41 = 'WM1 Lt. 41', GEDUNG41 = 'Wisma Mulia 1', LANTAI41 = '41';
+const KAP41 = { 'Rapat Khusus 1': 30, 'Rapat Khusus 2': 30, 'Rapat Besar 1': 20, 'Rapat Besar 2': 20, 'Auditor Eksternal 1': 20, 'Auditor Eksternal 2': 10, 'Serbaguna 1': 10, 'Serbaguna 2': 10, 'Serbaguna 3': 10, 'Serbaguna 4': 10 };
+const RUANG41 = Object.keys(KAP41);
+const slugRuang = n => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const ruangDariSlug = sl => RUANG41.filter(n => slugRuang(n) === slugRuang(sl))[0] || '';
+const is41 = v => v.lokasi === LOK41;
+const isLain = v => v.lokasi === 'Lainnya';
+/* Denah Lantai 41: kotak tiap ruang [x, y, lebar, tinggi], sama dengan denah di layar TV. */
+const DENAH41 = { 'Rapat Khusus 1': [455, 140, 135, 76, 'RK 1'], 'Rapat Khusus 2': [845, 382, 155, 126, 'RK 2'], 'Rapat Besar 1': [845, 132, 155, 100, 'RB 1'], 'Rapat Besar 2': [845, 667, 155, 110, 'RB 2'], 'Auditor Eksternal 1': [455, 245, 130, 80, 'AE 1'], 'Auditor Eksternal 2': [605, 190, 110, 135, 'AE 2'], 'Serbaguna 1': [845, 252, 155, 50, 'SG 1'], 'Serbaguna 2': [845, 321, 155, 41, 'SG 2'], 'Serbaguna 3': [845, 528, 155, 51, 'SG 3'], 'Serbaguna 4': [845, 599, 155, 48, 'SG 4'] };
+function denah41(pilih, onPick) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, a, txt) => { const n = document.createElementNS(NS, t); Object.keys(a).forEach(k => n.setAttribute(k, a[k])); if (txt != null) n.textContent = txt; return n; };
+  const s = mk('svg', { viewBox: '40 110 1000 730', role: 'img', 'aria-label': L('Denah ruang rapat Lantai 41', 'Floor 41 meeting room map'), style: 'width:100%;height:auto;display:block;font-family:Nunito,sans-serif' });
+  s.append(
+    mk('polygon', { points: '105,122 1010,122 1010,370 1034,440 1010,510 1010,790 105,790 105,510 64,440 105,370', fill: '#FBFDFF', stroke: '#9DB0C8', 'stroke-width': 3 }),
+    mk('rect', { x: 107, y: 124, width: 343, height: 226, fill: '#EEEAFE' }), mk('rect', { x: 450, y: 124, width: 380, height: 226, fill: '#FFF0E6' }), mk('rect', { x: 830, y: 124, width: 178, height: 664, fill: '#FFF0E6' }),
+    mk('polygon', { points: '107,372 107,350 290,350 290,510 107,510 107,508 66,440', fill: '#FFF4D6' }), mk('rect', { x: 107, y: 510, width: 428, height: 278, fill: '#FCE4EA' }),
+    mk('rect', { x: 535, y: 560, width: 295, height: 228, fill: '#FFF0E6' }), mk('rect', { x: 290, y: 350, width: 540, height: 210, rx: 6, fill: '#E6ECF4' }),
+    mk('text', { x: 200, y: 250, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#4B3DB0' }, 'DRPK'), mk('text', { x: 700, y: 345, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#9A4A22' }, 'DPAI'),
+    mk('text', { x: 320, y: 660, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#8E3049' }, 'DPIK'), mk('text', { x: 680, y: 700, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800, fill: '#9A4A22' }, 'DPAI'),
+    mk('text', { x: 190, y: 446, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#6B4E00' }, L('Ruang makan', 'Dining')), mk('text', { x: 560, y: 462, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 700, fill: '#52657F' }, L('Lift · toilet · pantry', 'Lifts · toilets · pantry')),
+    mk('text', { x: 572, y: 828, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, 'letter-spacing': 3, fill: '#52657F' }, 'JALAN GATOT SUBROTO'));
+  RUANG41.forEach(n => {
+    const [x, y, w, h, kode] = DENAH41[n], on = n === pilih;
+    const g = mk('g', { style: onPick ? 'cursor:pointer' : '' });
+    g.append(mk('rect', { x: x + 2, y: y + 2, width: w - 4, height: h - 4, rx: 10, fill: on ? '#3F6FC2' : '#E8F2FD', stroke: on ? '#2B5299' : '#9DB8E0', 'stroke-width': on ? 5 : 2 }),
+      mk('text', { x: x + w / 2, y: y + h / 2 + 11, 'text-anchor': 'middle', 'font-size': h < 45 ? 28 : 32, 'font-weight': 800, fill: on ? '#FFFFFF' : '#2B4F8A' }, kode));
+    if (onPick) { g.append(mk('title', {}, n)); g.addEventListener('click', () => onPick(n)); }
+    s.append(g);
+  });
+  return s;
+}
+function bukaDenah(pilih, onPick) {
+  openSheet(close => {
+    const k = DENAH41[pilih];
+    return [
+      el('div', { class: 'between' }, el('b', { style: 'font-size:18px' }, '📍 ' + L('Denah Lantai 41', 'Floor 41 map')), el('button', { class: 'iconbtn', 'aria-label': L('Tutup', 'Close'), onclick: close }, '✕')),
+      el('p', { class: 'hint', style: 'margin:0' }, pilih ? L(pilih + ' ditandai biru (' + k[4] + ').', pilih + ' is marked in blue (' + k[4] + ').') : '', L(' Ketuk kotak ruangan untuk memilihnya.', ' Tap a room to choose it.')),
+      el('div', { style: 'border:1px solid var(--line);border-radius:16px;padding:6px;background:#fff' }, denah41(pilih, n => { close(); onPick(n); })),
+      el('div', { class: 'hint', style: 'display:grid;grid-template-columns:1fr 1fr;gap:2px 12px' }, RUANG41.map(n => el('span', {}, el('b', {}, DENAH41[n][4]), ' ' + n + ' · ' + KAP41[n] + L(' org', ' ppl'))))
+    ];
+  });
+}
 const MODA = O(['Pesawat', 'Plane'], ['Kereta', 'Train'], ['Bus/Travel', 'Bus/Shuttle'], ['Lainnya', 'Other']);
 const CARA = O(['Dipesankan LMSt ARK', 'Booked by LMSt ARK'], ['Pesan sendiri (reimburse)', 'Self-booked (reimburse)']);
 const and = (a, b) => (v) => (!a || a(v)) && (!b || b(v));
@@ -476,14 +529,17 @@ const FORMS = {
   ruang: [
     { k: 'judul', l: ['Judul rapat', 'Meeting title'], t: 'text', req: true },
     { k: 'pic', l: ['PIC rapat', 'Meeting PIC'], t: 'text', req: true, me: true },
-    { k: 'gedung', l: ['Gedung', 'Building'], t: 'chips', opt: GEDUNG, req: true },
-    { k: 'lantai', l: ['Lantai', 'Floor'], t: 'text', req: true, ph: ['Contoh: 4', 'E.g. 4'] },
-    { k: 'ruang', l: ['Nama ruangan', 'Room name'], t: 'text', req: true },
-    { k: 'cadangan', l: ['Ruangan cadangan (opsional)', 'Backup room (optional)'], t: 'text', ph: ['Dipakai bila ruangan pertama bentrok', 'Used if the first room is taken'] },
+    { k: 'lokasi', l: ['Gedung', 'Building'], t: 'chips', opt: O([LOK41, 'WM1 Fl. 41'], ['Lainnya', 'Other']), req: true },
+    { k: 'ruang', l: ['Pilih ruangan', 'Choose a room'], t: 'chips', box: 'ruang41', opt: O(...RUANG41), req: true, sub: n => KAP41[n] + L(' orang', ' people'), hint: ['Wisma Mulia 1, Lantai 41. Angka di bawah nama ruangan adalah kapasitasnya.', 'Wisma Mulia 1, Floor 41. The number under each room is its capacity.'], show: is41 },
+    { t: 'denah', show: is41 },
+    { k: 'gedung', l: ['Nama gedung', 'Building name'], t: 'text', req: true, ph: ['Contoh: Gd. Soemitro', 'E.g. Gd. Soemitro'], show: isLain },
+    { k: 'lantai', l: ['Lantai', 'Floor'], t: 'text', req: true, ph: ['Contoh: 4', 'E.g. 4'], show: isLain },
+    { k: 'ruang', l: ['Nama ruangan', 'Room name'], t: 'text', req: true, show: isLain },
     { k: 'tanggal', l: ['Tanggal', 'Date'], t: 'date', req: true },
     { t: 'pair', f: [{ k: 'mulai', l: ['Jam mulai', 'Start'], t: 'time', req: true }, { k: 'selesai', l: ['Jam selesai', 'End'], t: 'time', req: true }] },
     { t: 'clash' },
     { k: 'peserta', l: ['Jumlah peserta', 'Participants'], t: 'number', req: true },
+    { t: 'kap' },
     { k: 'kebutuhan', l: ['Kebutuhan ruangan', 'Room needs'], t: 'long', ph: ['Misalnya proyektor atau mikrofon', 'E.g. projector or microphone'] },
     { t: 'section', l: ['Konsumsi', 'Food'], ic: 'plate' },
     { k: 'snack', l: ['Butuh snack?', 'Need snacks?'], t: 'chips', opt: YT, req: true },
@@ -526,12 +582,19 @@ const FORMS = {
     { k: 'cara', l: ['Pilih cara', 'Choose'], t: 'chips', cols: 1, req: true, opt: O(['Unggah lewat formulir Microsoft', 'Upload via Microsoft form'], ['Serahkan langsung ke LMSt ARK', 'Hand directly to LMSt ARK']) }
   ],
   mutasipeg: [
-    { k: 'jenis', l: ['Jenis mutasi', 'Transfer type'], t: 'chips', cols: 2, req: true, opt: O(['Mutasi Masuk', 'Transfer in'], ['Mutasi Keluar', 'Transfer out']) },
+    { k: 'jenis', l: ['Jenis mutasi', 'Transfer type'], t: 'chips', cols: 3, req: true, opt: O(['Mutasi Masuk', 'Transfer in'], ['Mutasi Keluar/CLTO', 'Transfer out/CLTO'], ['Berhenti', 'Leaving']) },
+    { k: 'alasan', l: ['Alasan berhenti', 'Reason for leaving'], t: 'chips', cols: 3, req: true, opt: O(['Pensiun', 'Retirement'], ['Mengundurkan Diri', 'Resignation'], ['Lainnya', 'Other']), show: v => v.jenis === 'Berhenti' },
+    { k: 'alasan_lain', l: ['Alasan lainnya', 'Other reason'], t: 'text', req: true, ph: ['Tulis di sini', 'Write here'], show: v => v.jenis === 'Berhenti' && v.alasan === 'Lainnya' },
+    { k: 'tujuan', l: ['Pindah ke', 'Moving to'], t: 'chips', cols: 2, req: true, opt: O(['Kantor Pusat', 'Head office'], ['KO / CLTO', 'Regional office / CLTO']), show: v => v.jenis === 'Mutasi Keluar/CLTO' },
     { k: 'nama', l: ['Nama pegawai', 'Employee name'], t: 'text', req: true },
     { k: 'efektif_masuk', l: ['Efektif Mutasi Masuk', 'Transfer-in effective date'], t: 'date', req: true, show: v => v.jenis === 'Mutasi Masuk' },
-    { k: 'efektif_keluar', l: ['Efektif Mutasi Keluar', 'Transfer-out effective date'], t: 'date', req: true, show: v => v.jenis === 'Mutasi Keluar' },
-    { k: 'fasilitas', l: ['Fasilitas', 'Facilities'], t: 'multi', cols: 3, req: true, opt: O(['Meja', 'Desk'], 'Locker', ['Akses Gedung', 'Building access'], 'ID Card', 'Laptop', 'BAST', ['Lainnya', 'Other']), hint: ['Boleh pilih lebih dari satu.', 'You can choose more than one.'] },
-    { k: 'fasilitas_lain', l: ['Fasilitas lainnya', 'Other facilities'], t: 'text', req: true, ph: ['Tulis di sini', 'Write here'], show: v => Array.isArray(v.fasilitas) && v.fasilitas.includes('Lainnya') },
+    { k: 'efektif_keluar', l: ['Efektif Mutasi Keluar', 'Transfer-out effective date'], t: 'date', req: true, show: v => v.jenis === 'Mutasi Keluar/CLTO' },
+    { k: 'efektif_keluar', l: ['Efektif Berhenti', 'Leaving effective date'], t: 'date', req: true, show: v => v.jenis === 'Berhenti' },
+    { k: 'fasilitas', l: ['Fasilitas', 'Facilities'], t: 'multi', cols: 2, req: true, show: v => v.jenis === 'Mutasi Masuk', opt: O(['Meja / Ruangan', 'Desk / Room'], ['Fasilitas IT sesuai level', 'IT equipment per level'], ['Akses Gedung', 'Building access'], 'Locker', ['Akses Document/Sistem/Share folder', 'Document/System/Shared folder access'], ['Join WAG/mailing', 'Join WhatsApp group/mailing list'], ['Induksi/Pengenalan', 'Induction'], ['Penginapan', 'Lodging'], ['Surat Jalan', 'Travel letter'], ['Akomodasi', 'Accommodation'], ['Lainnya', 'Other']), hint: ['Boleh pilih lebih dari satu.', 'You can choose more than one.'] },
+    { k: 'fasilitas', l: ['Pengembalian Barang', 'Items to return'], t: 'multi', cols: 2, req: true, show: v => v.jenis === 'Mutasi Keluar/CLTO' && v.tujuan === 'Kantor Pusat', opt: O(['Kunci Locker', 'Locker key'], 'BAST', ['Akses Document/Sistem/Share folder', 'Document/System/Shared folder access'], ['Lainnya', 'Other']), hint: ['Boleh pilih lebih dari satu.', 'You can choose more than one.'] },
+    { k: 'fasilitas', l: ['Pengembalian Barang', 'Items to return'], t: 'multi', cols: 2, req: true, show: v => v.jenis === 'Mutasi Keluar/CLTO' && v.tujuan === 'KO / CLTO', opt: O('Laptop', ['Perangkat IT lain', 'Other IT devices'], ['Kunci Locker', 'Locker key'], 'BAST', ['Akses Document/Sistem/Share folder', 'Document/System/Shared folder access'], ['Penginapan', 'Lodging'], ['Surat Jalan', 'Travel letter'], ['Akomodasi', 'Accommodation'], ['Lainnya', 'Other']), hint: ['Boleh pilih lebih dari satu.', 'You can choose more than one.'] },
+    { k: 'fasilitas', l: ['Pengembalian Barang', 'Items to return'], t: 'multi', cols: 2, req: true, show: v => v.jenis === 'Berhenti', opt: O('Laptop', ['Perangkat IT lain', 'Other IT devices'], ['Kunci Locker', 'Locker key'], 'BAST', 'ID Card', ['Akses Document/Sistem/Share folder', 'Document/System/Shared folder access'], ['Lainnya', 'Other']), hint: ['Boleh pilih lebih dari satu.', 'You can choose more than one.'] },
+    { k: 'fasilitas_lain', l: ['Lainnya, sebutkan', 'Other, please specify'], t: 'text', req: true, ph: ['Tulis di sini', 'Write here'], show: v => !!v.jenis && (v.jenis !== 'Mutasi Keluar/CLTO' || !!v.tujuan) && Array.isArray(v.fasilitas) && v.fasilitas.includes('Lainnya') },
     { k: 'ket', l: ['Keterangan (opsional)', 'Notes (optional)'], t: 'long', hint: ['Jangan tulis NIK, nomor rekening, atau data pribadi lain.', 'Do not write ID numbers, bank accounts or other personal data.'] }
   ],
   jemput: [
@@ -661,6 +724,8 @@ function fieldEl(f, F, rerender) {
   if (f.t === 'section') return el('div', { class: 'secthead' }, ic(f.ic || 'pin', 'var(--pri-l)', 'sm'), el('span', { class: 'sec' }, L(f.l[0], f.l[1])));
   if (f.t === 'note') return el('div', { class: 'note ' + (f.tone || 'blue') }, svg(f.ic || 'bulb', 22), el('span', { html: L(f.l[0], f.l[1]) }));
   if (f.t === 'clash') return F.clashBox || (F.clashBox = el('div', { 'aria-live': 'polite' }));
+  if (f.t === 'kap') return F.kapBox || (F.kapBox = el('div', { 'aria-live': 'polite' }));
+  if (f.t === 'denah') return el('button', { type: 'button', class: 'btn line', style: 'margin-top:-6px', onclick: () => bukaDenah(v.ruang, n => { v.ruang = n; if (F.errors) delete F.errors.ruang; rerender(); }) }, '📍 ' + (v.ruang ? L('Lihat letak ' + v.ruang + ' di denah', 'See where ' + v.ruang + ' is') : L('Lihat denah ruang rapat', 'See the room map')));
   if (f.t === 'pair') return el('div', { class: 'grid2' }, f.f.map(x => fieldEl(x, F, rerender)));
   const id = 'f' + (++FID);
   const hint = f.hint ? el('span', { class: 'hint' }, L(f.hint[0], f.hint[1])) : null;
@@ -669,16 +734,18 @@ function fieldEl(f, F, rerender) {
     const lid = id + 'l';
     const cur = v[f.k];
     const cols = f.cols || 2;
+    const opts = typeof f.opt === 'function' ? f.opt(v) : f.opt;
     return el('div', { class: 'field' }, labelEl(f, null, lid),
-      el('div', { class: 'chips', role: 'group', 'aria-labelledby': lid, style: `grid-template-columns:repeat(${cols},minmax(0,1fr))` },
-        f.opt.map(o => {
+      el('div', { class: 'chips' + (f.box ? ' ' + f.box : ''), role: 'group', 'aria-labelledby': lid, style: `grid-template-columns:repeat(${cols},minmax(0,1fr))` },
+        opts.map(o => {
           const on = f.t === 'multi' ? (Array.isArray(cur) && cur.includes(o[0])) : cur === o[0];
           return el('button', { type: 'button', class: 'chipbtn' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: () => {
             if (f.t === 'multi') { const a = Array.isArray(v[f.k]) ? v[f.k].slice() : []; const i = a.indexOf(o[0]); if (i >= 0) a.splice(i, 1); else a.push(o[0]); v[f.k] = a; }
+            else if (f.toggle && v[f.k] === o[0]) delete v[f.k];
             else v[f.k] = o[0];
             if (F.errors) delete F.errors[f.k];
             rerender();
-          } }, L(o[0], o[1]));
+          } }, L(o[0], o[1]), f.sub ? el('span', { class: 'chipsub' }, f.sub(o[0])) : null);
         })), hint, errEl);
   }
   const common = { id, class: 'in', name: f.k, value: v[f.k] || '', oninput: e => { v[f.k] = e.target.value; if (F.errors && F.errors[f.k]) { delete F.errors[f.k]; const er = e.target.parentNode.querySelector('.err'); if (er) er.remove(); } if (F.onInput) F.onInput(f.k); },
@@ -692,7 +759,16 @@ function fieldEl(f, F, rerender) {
   return el('div', { class: 'field' }, labelEl(f, id), input, hint, errEl);
 }
 
+// v3.9.5: pilihan multi yang tidak ada di daftar yang sedang tampil dibuang (mis. setelah ganti jenis mutasi)
+function rapikanMulti(kode, v) {
+  flatFields(kode).forEach(f => {
+    if (f.t !== 'multi' || !visible(f, v) || !Array.isArray(v[f.k])) return;
+    const opts = (typeof f.opt === 'function' ? f.opt(v) : f.opt).map(o => o[0]);
+    v[f.k] = v[f.k].filter(x => opts.includes(x));
+  });
+}
 function validateForm(kode, v) {
+  rapikanMulti(kode, v);
   const err = {};
   flatFields(kode).forEach(f => {
     if (!visible(f, v)) return;
@@ -710,6 +786,7 @@ function validateForm(kode, v) {
 }
 
 function summarize(kode, v) {
+  rapikanMulti(kode, v);
   const lines = [], data = {};
   flatFields(kode).forEach(f => {
     if (!visible(f, v)) return;
@@ -718,6 +795,14 @@ function summarize(kode, v) {
     data[f.k] = val;
     lines.push(f.l[0] + ': ' + (Array.isArray(val) ? val.join(', ') : String(val).trim().replace(/\n+/g, '; ')));
   });
+  if (kode === 'ruang' && data.lokasi) {
+    const i = lines.indexOf('Gedung: ' + data.lokasi);
+    if (data.lokasi === LOK41) {
+      data.gedung = GEDUNG41; data.lantai = LANTAI41;
+      if (i >= 0) lines.splice(i, 1, 'Gedung: ' + GEDUNG41, 'Lantai: ' + LANTAI41);
+      const j = lines.indexOf('Pilih ruangan: ' + data.ruang); if (j >= 0) lines[j] = 'Nama ruangan: ' + data.ruang;
+    } else if (i >= 0) lines.splice(i, 1);
+  }
   return { lines, data };
 }
 
@@ -849,9 +934,7 @@ function loginScreen() {
     S.nama = r.me.nama; S.token = r.token; S.me = r.me; S.boot = r.boot; saveSess();
     go('beranda', {}, true);
   });
-  const infoBox = el('div');
-  const fill = (h) => { const x = infoList(h && h.info); infoBox.replaceChildren(...(x ? [x] : [])); };
-  if (S.hello) fill(S.hello); else api({ action: 'hello' }, false).then(h => { S.hello = h; fill(h); }).catch(() => {});
+  // v3.9.5: Info LMSt ARK tidak ditampilkan sebelum login (rahasia)
   return shell([
     el('div', { style: 'display:flex;justify-content:flex-end' }, langToggle()),
     el('div', { class: 'stack', style: 'align-items:center;text-align:center;gap:10px;padding:6px 0 4px' },
@@ -861,8 +944,7 @@ function loginScreen() {
       el('div', { class: 'field' }, el('label', { class: 'lbl', for: 'nm' }, L('Nama pegawai', 'Employee name')), nameIn, sugg),
       el('div', { class: 'field' }, el('span', { class: 'lbl' }, L('Kode akses', 'Access code')), code,
         el('span', { class: 'hint' }, L('Kode pribadi 6 angka (kode lama 4 angka tetap bisa dipakai). Pertama kali? Kosongkan saja, lalu siapkan kode aktivasi dari LMSt ARK.', 'Your personal 6-digit code (old 4-digit codes still work). First time? Leave it empty and have your activation code from LMSt ARK ready.'))),
-      btn),
-    infoBox
+      btn)
   ], null);
 }
 
@@ -920,7 +1002,9 @@ function berandaScreen() {
   return shell([
     el('div', { class: 'between' }, el('div', { class: 'stack', style: 'gap:0' }, el('span', { class: 'small' }, greet() + ' ☀️'), el('span', { class: 'fr', style: 'font-size:22px' }, L('Halo, ', 'Hi, ') + short(S.me.nama) + ' 👋'))),
     el('div', { class: 'stack', style: 'gap:2px' }, el('span', { class: 'fr', style: 'font-size:18px' }, L('Hi, kamu butuh bantuan? 👋', 'Hi, need a hand? 👋')), el('span', { class: 'hint', style: 'font-size:13.5px' }, '🏢 ' + L('Pilih dulu ya untuk satker mana.', 'First, pick which unit it is for.'))),
-    satkerGrid(s => { S.untuk = s; go('layanan'); }),
+    qrRuang() ? el('div', { class: 'note blue', role: 'status' }, '📍', el('span', { class: 'grow' }, el('b', {}, L('Pesan Ruang ' + qrRuang() + '. ', 'Book ' + qrRuang() + '. ')), L('Pilih dulu satkernya, lalu formulir langsung terbuka dengan ruangan ini.', 'Pick the unit first, then the form opens with this room.')),
+      el('button', { class: 'btn sm line', style: 'flex:none', onclick: () => { qrRuangHapus(); render(); } }, L('Batal', 'Cancel'))) : null,
+    satkerGrid(s => { S.untuk = s; const r = qrRuang(); if (r) { qrRuangHapus(); go('form', { kode: 'ruang', prefill: { lokasi: LOK41, ruang: r } }); } else go('layanan'); }),
     recent.length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '🔁 ' + L('Pesan lagi', 'Order again')),
       recent.map(t => el('div', { class: 'card', style: 'flex-direction:row;align-items:center;padding:12px 14px' }, ic(layIcon(t.kode), LAY_BG[t.kode]),
         el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:14px' }, layName(t.kode, t.kategori)), el('span', { class: 'hint' }, fmtD(t.waktu) + ' · ' + t.untuk)),
@@ -999,8 +1083,8 @@ function clCard(t, canTick) {
   const cl = (t.data && Array.isArray(t.data._cl)) ? t.data._cl : [];
   if (!cl.length) return null;
   const siap = cl.filter(x => x.ok).length;
-  const keluar = t.data.jenis === 'Mutasi Keluar';
-  const judul = keluar ? L('Fasilitas yang dikembalikan', 'Facilities to return') : L('Fasilitas yang disiapkan', 'Facilities to prepare');
+  const keluar = !!t.data.jenis && t.data.jenis !== 'Mutasi Masuk';
+  const judul = keluar ? L('Pengembalian Barang', 'Items to return') : L('Fasilitas yang disiapkan', 'Facilities to prepare');
   const items = cl.map((x, i) => {
     const mark = el('span', { 'aria-hidden': 'true', style: 'font-size:18px;width:22px;text-align:center' }, x.ok ? '✅' : '⬜');
     const txt = el('span', { class: 'grow', style: x.ok ? 'color:var(--muted)' : '' }, x.t);
@@ -1018,6 +1102,11 @@ function formScreen() {
   if (!FORM || FORM.kode !== kode || FORM.untuk !== S.untuk || FORM.stamp !== S.p.stamp) {
     const vals = Object.assign({}, S.p.prefill || {});
     flatFields(kode).forEach(f => { if (f.me && !vals[f.k]) vals[f.k] = S.me.nama; });
+    if (kode === 'ruang') delete vals.cadangan;
+    if (kode === 'ruang' && !vals.lokasi && vals.gedung) {
+      const ok41 = /^(wisma\s*mulia\s*(1|i)|wm\s*1)$/i.test(String(vals.gedung).trim()) && String(vals.lantai || '').trim() === LANTAI41 && RUANG41.includes(vals.ruang);
+      vals.lokasi = ok41 ? LOK41 : 'Lainnya';
+    }
     S.p.stamp = S.p.stamp || Date.now();
     FORM = { kode, untuk: S.untuk, stamp: S.p.stamp, vals, errors: {} };
   }
@@ -1027,17 +1116,28 @@ function formScreen() {
   if (bolehTugas && !S.tim) loadTim().then(() => { if (S.screen === 'form') draw(); }).catch(() => {});
   const tugasF = () => bolehTugas && S.tim && S.tim.tim.length ? { k: '_tugas', l: ['Tugaskan langsung ke PIC (opsional)', 'Assign PICs now (optional)'], t: 'multi', cols: 2, opt: O(...S.tim.tim.map(m => m.nama)),
     hint: ['Khusus Kepala Bagian, perlu PIN. Orang pertama yang kamu pilih menjadi project leader. Kosongkan bila cukup masuk ke tim satker.', 'Head only, needs the PIN. The first person you pick leads. Leave empty to send it to the unit team.'] } : null;
+  if (kode === 'ruang' && F.lok === undefined) F.lok = F.vals.lokasi || '';
   const draw = () => {
     FID = 0;
+    if (kode === 'ruang') {
+      const v = F.vals;
+      if ((v.lokasi || '') !== F.lok) { ['ruang', 'gedung', 'lantai'].forEach(k => { delete v[k]; if (F.errors) delete F.errors[k]; }); F.lok = v.lokasi || ''; }
+    }
     const tf = tugasF();
     box.replaceChildren(...FORMS[kode].filter(f => visible(f, F.vals)).map(f => fieldEl(f, F, draw)), ...(tf ? [fieldEl(tf, F, draw)] : []));
-    if (kode === 'ruang') checkClash();
+    if (kode === 'ruang') { checkClash(); cekKap(); }
+  };
+  const cekKap = () => {
+    if (!F.kapBox) return;
+    const v = F.vals, kap = is41(v) ? KAP41[v.ruang] : 0, n = +v.peserta || 0;
+    F.kapBox.replaceChildren(kap && n > kap ? el('div', { class: 'note peach', role: 'status' }, svg('warn', 20), el('span', {}, L('Peserta ' + n + ' orang, kapasitas ' + v.ruang + ' ' + kap + ' orang. Coba pilih ruangan yang lebih besar.', n + ' people, but ' + v.ruang + ' seats ' + kap + '. Try a bigger room.'))) : '');
   };
   let ct;
   const checkClash = () => {
     if (!F.clashBox) return;
-    const v = F.vals;
-    if (!(v.gedung && v.ruang && v.tanggal && v.mulai && v.selesai)) { F.clashBox.replaceChildren(); return; }
+    const v0 = F.vals;
+    const v = is41(v0) ? Object.assign({}, v0, { gedung: GEDUNG41, lantai: LANTAI41 }) : v0;
+    if (!(v.lokasi && v.gedung && v.ruang && v.tanggal && v.mulai && v.selesai)) { F.clashBox.replaceChildren(); return; }
     clearTimeout(ct);
     ct = setTimeout(async () => {
       try {
@@ -1048,7 +1148,7 @@ function formScreen() {
       } catch (e) { F.clashBox.replaceChildren(); }
     }, 500);
   };
-  F.onInput = (k) => { if (kode === 'ruang' && ['ruang', 'tanggal', 'mulai', 'selesai'].includes(k)) checkClash(); };
+  F.onInput = (k) => { if (kode === 'ruang' && ['gedung', 'lantai', 'ruang', 'tanggal', 'mulai', 'selesai'].includes(k)) checkClash(); if (kode === 'ruang' && k === 'peserta') cekKap(); };
   draw();
   const panduanLines = lineList(L(lay.panduan, lay.panduanEn || lay.panduan));
   if (kode === 'update' && S.boot.kontakUpdate) panduanLines.push(L('Contact person: ', 'Contact person: ') + S.boot.kontakUpdate + '.');
@@ -1524,7 +1624,7 @@ let timPoll = null;
 async function loadTim() { const r = await api({ action: 'tim_data' }); S.tim = r; if (S.boot) S.boot.routing = r.routing; return r; }
 function ensureTim(fill) {
   if (S.tim) fill();
-  loadTim().then(() => { if (['papan', 'daftar', 'tdetail', 'dispo', 'rekap', 'kelolainfo', 'resetkode'].includes(S.screen)) fill(); }).catch(e => toast(e.message, true));
+  loadTim().then(() => { if (['papan', 'jadwalruang', 'daftar', 'tdetail', 'dispo', 'rekap', 'kelolainfo', 'resetkode'].includes(S.screen)) fill(); }).catch(e => toast(e.message, true));
   clearInterval(timPoll);
   timPoll = setInterval(() => { if (document.visibilityState === 'visible' && ['papan', 'daftar'].includes(S.screen)) loadTim().then(() => fill()).catch(() => {}); }, 60000);
 }
@@ -1603,6 +1703,7 @@ function papanScreen() {
         el('button', { class: 'btn line', onclick: () => go('rekap') }, svg('chart', 20), L('Rekap', 'Recap')),
         el('button', { class: 'btn wa', onclick: () => waOpen(waList(tk.filter(isOpen), L('Tiket aktif · Halloo LMSt', 'Open tickets · Halloo LMSt'))) }, lic('wa'), 'WhatsApp'),
         el('button', { class: 'btn line', onclick: () => go('kelolainfo') }, svg('info', 20), L('Info', 'Info')),
+        el('button', { class: 'btn line', style: 'grid-column:1/-1;background:#E8F2FD;border-color:#CFE0F7', onclick: () => go('jadwalruang') }, '🗓️ ' + L('Jadwal ruang rapat', 'Meeting room schedule')),
         el('button', { class: 'btn line', style: 'grid-column:1/-1;background:#FFF1E6;border-color:#FBE0CC', onclick: () => go('sarantim') }, '💌 ' + L('Saran dan masukan', 'Feedback') + (S.tim.saranBaru ? ' · ' + S.tim.saranBaru + L(' baru', ' new') : '')),
         el('button', { class: 'btn line', style: 'grid-column:1/-1;background:#EEEAFE;border-color:#E2DCFB', onclick: () => go('kelolaark') }, '🎉 ' + L('Kabar baik & Kalender Event', 'Good news & Event calendar'))),
       komMineTim().length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '💬 ' + L('Ada balasan baru', 'New replies') + ' (' + komMineTim().length + ')'),
@@ -1702,6 +1803,53 @@ function daftarScreen() {
     tabsEl,
     el('div', { class: 'grid2' }, el('div', { class: 'field' }, el('label', { class: 'lbl', for: 'ftim' }, '👥 ' + L('Tim', 'Team')), teamSel), el('div', { class: 'field' }, el('label', { class: 'lbl', for: 'fpeg' }, '🙋 ' + L('Pegawai', 'Staff')), pegSel)),
     search, sum, box
+  ], 'tim');
+}
+
+/* ============ JADWAL RUANG RAPAT (TIM) ============ */
+// Semua pemesanan ruang per hari, Senin sampai Minggu. Hanya untuk tim LMSt ARK.
+function jadwalRuangScreen() {
+  const box = el('div', { class: 'stack', style: 'gap:14px' }, loadingBox());
+  const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const senin = iso => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+  const mulai = S.p.w || isoOf(senin(todayISO()));
+  const lok = S.p.lok || 'wm1';
+  const tglOf = t => { const d = t.data || {}; const x = String(d.tanggal || d.tgl || ''); const m = /^(\d{4}-\d{2}-\d{2})/.exec(x) || /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x); return !m ? '' : m[3] ? m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) : m[1]; };
+  const di41 = t => { const d = t.data || {}; return /^(wisma\s*mulia\s*(1|i)|wm\s*1)$/i.test(String(d.gedung || '').trim()) && String(d.lantai || '').trim() === LANTAI41; };
+  const fill = () => {
+    const d0 = new Date(mulai + 'T00:00:00');
+    const hari = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return d; });
+    const isoHari = hari.map(isoOf);
+    const list = S.tim.tiket.filter(t => t.kode === 'ruang' && !['Dibatalkan', 'Tidak bisa diproses'].includes(t.status) && isoHari.includes(tglOf(t)) && (lok === 'semua' || di41(t)));
+    const tot = list.length;
+    const geser = n => { const d = new Date(d0); d.setDate(d.getDate() + n * 7); go('jadwalruang', { w: isoOf(d), lok }, true); };
+    box.replaceChildren(
+      el('div', { class: 'between' },
+        el('button', { class: 'iconbtn', 'aria-label': L('Minggu sebelumnya', 'Previous week'), onclick: () => geser(-1) }, '‹'),
+        el('div', { class: 'stack', style: 'gap:0;align-items:center;text-align:center' }, el('b', {}, fmtD(isoHari[0]) + ' – ' + fmtD(isoHari[6], true)), el('span', { class: 'small' }, tot + L(' pemesanan', ' bookings'))),
+        el('button', { class: 'iconbtn', 'aria-label': L('Minggu berikutnya', 'Next week'), onclick: () => geser(1) }, '›')),
+      el('div', { class: 'tabs' },
+        [['wm1', L('WM1 Lt. 41', 'WM1 Fl. 41')], ['semua', L('Semua gedung', 'All buildings')]].map(([k, t]) => el('button', { class: 'tab' + (lok === k ? ' on' : ''), onclick: () => go('jadwalruang', { w: mulai, lok: k }, true) }, t)),
+        mulai !== isoOf(senin(todayISO())) ? el('button', { class: 'tab', onclick: () => go('jadwalruang', { lok }, true) }, L('Minggu ini', 'This week')) : null),
+      ...hari.map((d, i) => {
+        const iso = isoHari[i], libur = d.getDay() === 0 || d.getDay() === 6;
+        const isi = list.filter(t => tglOf(t) === iso).sort((a, b) => String((a.data || {}).mulai || '').localeCompare(String((b.data || {}).mulai || '')));
+        return el('div', { class: 'jr-day' },
+          el('div', { class: 'jr-head' }, HARI[LANG][d.getDay()] + ', ' + fmtD(iso), iso === todayISO() ? pill(L('Hari ini', 'Today'), 'var(--pri-l)', 'var(--pri-d)') : null, libur ? pill(L('Akhir pekan', 'Weekend'), '#EEEAFE', '#4B3DB0') : null),
+          isi.length ? isi.map(t => { const x = t.data || {}; const tempat = di41(t) ? (x.ruang || '') : [x.ruang, x.gedung, x.lantai ? L('Lt. ', 'Fl. ') + x.lantai : ''].filter(Boolean).join(', ');
+            return el('button', { class: 'jr-item', onclick: () => go('tdetail', { no: t.no }) },
+              el('span', { class: 'jr-time' }, (x.mulai || '') + (x.selesai ? '\n–' + x.selesai : '')),
+              el('span', { class: 'stack', style: 'gap:2px' }, el('b', {}, tempat || '-'), el('span', { class: 'hint' }, t.untuk + (x.judul ? ' · ' + x.judul : '') + (x.peserta ? ' · ' + x.peserta + L(' orang', ' people') : ''))),
+              statusPill(t.status)); })
+            : el('div', { class: 'jr-empty' }, L('Belum ada pemesanan.', 'No bookings yet.')));
+      }));
+    box.querySelectorAll('.jr-time').forEach(n => { n.style.whiteSpace = 'pre-line'; });
+  };
+  ensureTim(fill);
+  return shell([
+    el('div', { class: 'top' }, backBtn(), el('h1', { class: 'h1 grow', style: 'font-size:22px' }, L('Jadwal ruang rapat', 'Meeting rooms') + ' 🗓️')),
+    el('p', { class: 'hint', style: 'margin:-4px 0 0' }, L('Semua pemesanan ruang dari Halloo, termasuk Sabtu dan Minggu. Ketuk untuk membuka tiketnya.', 'Every room booking from Halloo, weekends included. Tap to open the ticket.')),
+    box
   ], 'tim');
 }
 
@@ -2582,9 +2730,9 @@ function rekanCard(t) {
 const SCREENS = {
   undangan: undanganScreen, login: loginScreen, buatkode: buatKodeScreen, beranda: berandaScreen, layanan: layananScreen, form: formScreen, sukses: suksesScreen,
   mine: mineScreen, mdetail: mdetailScreen, ark: infoArkScreen, saran: saranScreen, konsulsat: konsulSatScreen, sarantim: saranTimScreen, struktur: strukturScreen, itkat: itKatScreen, ittopik: itTopikScreen, saya: sayaScreen, privasi: privasiScreen, faq: faqScreen,
-  papan: papanScreen, daftar: daftarScreen, tdetail: tdetailScreen, oper: operScreen, dispo: dispoScreen, kelolainfo: kelolaInfoScreen, resetkode: resetKodeScreen, rekap: rekapScreen, kalender: kalenderScreen, izin: izinScreen, kelolaark: kelolaArkScreen
+  papan: papanScreen, jadwalruang: jadwalRuangScreen, daftar: daftarScreen, tdetail: tdetailScreen, oper: operScreen, dispo: dispoScreen, kelolainfo: kelolaInfoScreen, resetkode: resetKodeScreen, rekap: rekapScreen, kalender: kalenderScreen, izin: izinScreen, kelolaark: kelolaArkScreen
 };
-const TEAM_ONLY = ['papan', 'daftar', 'tdetail', 'oper', 'dispo', 'kelolainfo', 'resetkode', 'rekap', 'kelolaark'];
+const TEAM_ONLY = ['papan', 'jadwalruang', 'daftar', 'tdetail', 'oper', 'dispo', 'kelolainfo', 'resetkode', 'rekap', 'kelolaark'];
 function render() {
   if (S.boot && S.boot.ikon) Object.assign(EMO, S.boot.ikon);
   let s = S.screen;
@@ -2601,6 +2749,19 @@ function render() {
   if (n) document.body.append(n);
   document.title = 'Layanan Pegawai LMSt ARK';
 }
+
+/* ============ QR PINTU RUANG ============ */
+// QR di pintu ruang membuka ?ruang=<nama-ruang>. Disimpan sebentar di HP (2 jam) agar tetap ingat setelah masuk.
+const QR_KEY = 'lmst_qr_ruang';
+(function bacaQrRuang() {
+  try {
+    const q = new URLSearchParams(location.search), r = ruangDariSlug(q.get('ruang'));
+    if (q.has('ruang')) history.replaceState(history.state, '', location.pathname);
+    if (r) localStorage.setItem(QR_KEY, JSON.stringify({ r, t: Date.now() }));
+  } catch (e) {}
+})();
+function qrRuang() { try { const x = JSON.parse(localStorage.getItem(QR_KEY) || 'null'); if (x && x.r && Date.now() - x.t < 2 * 3600e3 && RUANG41.includes(x.r)) return x.r; localStorage.removeItem(QR_KEY); } catch (e) {} return ''; }
+function qrRuangHapus() { try { localStorage.removeItem(QR_KEY); } catch (e) {} }
 
 /* ============ MULAI ============ */
 (function start() {

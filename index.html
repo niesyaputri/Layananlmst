@@ -159,6 +159,41 @@ table.rk td{padding:9px 4px;border-top:1px solid var(--line)}
   .print,.print *{visibility:visible}
   .print{display:block;position:absolute;left:0;top:0;width:100%;padding:0;color:#000;font-family:Nunito,Arial,sans-serif}
 }
+/* v3.9.6 jadwal ruang rapat untuk semua pegawai */
+.jw-big{flex-direction:row;align-items:center;gap:12px;padding:14px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)}
+.jw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px}
+.jw-tabs button{font-size:13px;font-weight:800;min-height:40px;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;padding:0 2px}
+.jw-tabs button.on{background:var(--pri-l);color:var(--pri-d)}
+.jw-rm{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;flex-wrap:wrap}
+.jw-rm b{font-size:14.5px}
+.jw-st{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px}
+.jw-st.free{background:var(--mint);color:var(--mint-d)}.jw-st.busy{background:var(--lav);color:var(--lav-d)}
+.jw-tl{position:relative;height:22px;background:#F2F6FC;border-radius:8px;overflow:hidden}
+.jw-tl i{position:absolute;top:0;bottom:0;background:#D9D2FB;border-radius:6px}
+.jw-tl .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--pri)}
+.jw-slots{display:flex;flex-wrap:wrap;gap:6px}
+.jw-slot{font-size:12.5px;font-weight:800;min-height:36px;padding:4px 10px;border-radius:12px;border:1px solid #BFE6D3;background:var(--mint);color:var(--mint-d);cursor:pointer}
+.jw-bk{display:flex;gap:10px;align-items:center;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.jw-jam{font-weight:800;min-width:92px}
+.jw-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.jw-cal .h{font-size:11px;font-weight:800;color:var(--muted);padding:2px 0}
+.jw-cal button{min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
+.jw-cal button small{font-size:10px;font-weight:800;color:var(--lav-d)}
+.jw-cal button.we{color:#9AA8BC;background:#FAFBFD}
+.jw-cal button.past{opacity:.55}
+.jw-cal button.today{border:2px solid var(--pri)}
+.jw-cal button.sel{background:var(--pri-l)}
+.jw-sw{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted2);cursor:pointer}
+.jw-sw input{width:20px;height:20px}
+.jw-link{border:0;background:none;padding:0;color:var(--pri-d);font-weight:800;text-decoration:underline;cursor:pointer;font-size:inherit}
+.jw-dpick{font-size:13px;min-height:36px;border:1px solid #CFDDF3;border-radius:12px;padding:2px 8px;color:var(--ink);background:#fff;-webkit-appearance:none;appearance:none}
+.jw-tag{font-size:10.5px;font-weight:800;background:var(--butter);color:var(--butter-d);border-radius:99px;padding:2px 8px}
+.jw-jbtn{font-size:16px;min-height:48px;width:100%;border:1.5px solid #CFDDF3;border-radius:14px;padding:10px 13px;background:#FBFDFF;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}
+.jw-jbtn.empty{color:#8796AC}.jw-jbtn.open{border-color:var(--pri);background:var(--pri-l)}
+.jw-jbtn span{color:var(--pri);font-size:14px}
+.jw-panel{display:flex;flex-direction:column;gap:8px;background:#F7FAFF;border:1px solid var(--line);border-radius:16px;padding:10px}
+.jw-jgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jw-jgrid .chipbtn{min-height:40px;padding:4px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -230,7 +265,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#F6B98E"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.5';
+const VERSI = '3.9.6';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -455,6 +490,7 @@ const slugRuang = n => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const ruangDariSlug = sl => RUANG41.filter(n => slugRuang(n) === slugRuang(sl))[0] || '';
 const is41 = v => v.lokasi === LOK41;
 const isLain = v => v.lokasi === 'Lainnya';
+const multiHari = v => v.lama === 'Lebih dari 1 hari';
 /* Denah Lantai 41: kotak tiap ruang [x, y, lebar, tinggi], sama dengan denah di layar TV. */
 const DENAH41 = { 'Rapat Khusus 1': [455, 140, 135, 76, 'RK 1'], 'Rapat Khusus 2': [845, 382, 155, 126, 'RK 2'], 'Rapat Besar 1': [845, 132, 155, 100, 'RB 1'], 'Rapat Besar 2': [845, 667, 155, 110, 'RB 2'], 'Auditor Eksternal 1': [455, 245, 130, 80, 'AE 1'], 'Auditor Eksternal 2': [605, 190, 110, 135, 'AE 2'], 'Serbaguna 1': [845, 252, 155, 50, 'SG 1'], 'Serbaguna 2': [845, 321, 155, 41, 'SG 2'], 'Serbaguna 3': [845, 528, 155, 51, 'SG 3'], 'Serbaguna 4': [845, 599, 155, 48, 'SG 4'] };
 function denah41(pilih, onPick) {
@@ -535,8 +571,11 @@ const FORMS = {
     { k: 'gedung', l: ['Nama gedung', 'Building name'], t: 'text', req: true, ph: ['Contoh: Gd. Soemitro', 'E.g. Gd. Soemitro'], show: isLain },
     { k: 'lantai', l: ['Lantai', 'Floor'], t: 'text', req: true, ph: ['Contoh: 4', 'E.g. 4'], show: isLain },
     { k: 'ruang', l: ['Nama ruangan', 'Room name'], t: 'text', req: true, show: isLain },
-    { k: 'tanggal', l: ['Tanggal', 'Date'], t: 'date', req: true },
-    { t: 'pair', f: [{ k: 'mulai', l: ['Jam mulai', 'Start'], t: 'time', req: true }, { k: 'selesai', l: ['Jam selesai', 'End'], t: 'time', req: true }] },
+    { k: 'lama', l: ['Lama rapat', 'Meeting length'], t: 'chips', opt: O(['1 hari', '1 day'], ['Lebih dari 1 hari', 'More than 1 day']), req: true },
+    { k: 'tanggal', l: ['Tanggal', 'Date'], t: 'date', req: true, show: v => !multiHari(v) },
+    { t: 'pair', show: multiHari, f: [{ k: 'tanggal', l: ['Tanggal mulai', 'Start date'], t: 'date', req: true }, { k: 'tanggal_selesai', l: ['Tanggal selesai', 'End date'], t: 'date', req: true }] },
+    { t: 'jampair', f: [{ k: 'mulai', l: ['Jam mulai', 'Start'], t: 'jam', req: true }, { k: 'selesai', l: ['Jam selesai', 'End'], t: 'jam', req: true }] },
+    { t: 'note', tone: 'blue', ic: 'info', l: ['Jam yang sama berlaku untuk setiap hari rapat.', 'The same hours apply to every day of the meeting.'], show: multiHari },
     { t: 'clash' },
     { k: 'peserta', l: ['Jumlah peserta', 'Participants'], t: 'number', req: true },
     { t: 'kap' },
@@ -709,7 +748,7 @@ Object.keys(FORMS).forEach(k => { FORMS[k] = FORMS[k].filter(Boolean); });
 /* ============ RENDER FORMULIR ============ */
 function flatFields(kode) {
   const out = [];
-  (FORMS[kode] || []).forEach(f => { if (f.t === 'pair') f.f.forEach(x => out.push(Object.assign({ show: f.show }, x))); else if (f.k) out.push(f); });
+  (FORMS[kode] || []).forEach(f => { if (f.t === 'pair' || f.t === 'jampair') f.f.forEach(x => out.push(Object.assign({ show: f.show }, x))); else if (f.k) out.push(f); });
   return out;
 }
 const visible = (f, v) => !f.show || f.show(v);
@@ -727,6 +766,7 @@ function fieldEl(f, F, rerender) {
   if (f.t === 'kap') return F.kapBox || (F.kapBox = el('div', { 'aria-live': 'polite' }));
   if (f.t === 'denah') return el('button', { type: 'button', class: 'btn line', style: 'margin-top:-6px', onclick: () => bukaDenah(v.ruang, n => { v.ruang = n; if (F.errors) delete F.errors.ruang; rerender(); }) }, '📍 ' + (v.ruang ? L('Lihat letak ' + v.ruang + ' di denah', 'See where ' + v.ruang + ' is') : L('Lihat denah ruang rapat', 'See the room map')));
   if (f.t === 'pair') return el('div', { class: 'grid2' }, f.f.map(x => fieldEl(x, F, rerender)));
+  if (f.t === 'jampair') return jamPicker(v, F.errors, F.jamSt || (F.jamSt = { open: '' }), k => { if (F.onInput) F.onInput(k); });
   const id = 'f' + (++FID);
   const hint = f.hint ? el('span', { class: 'hint' }, L(f.hint[0], f.hint[1])) : null;
   const errEl = F.errors && F.errors[f.k] ? el('span', { class: 'err' }, F.errors[f.k]) : null;
@@ -781,6 +821,7 @@ function validateForm(kode, v) {
   const order = [['checkin', 'checkout'], ['dari', 'sampai'], ['mulai', 'kembali'], ['pg_tgl', 'pl_tgl']];
   order.forEach(([a, b]) => { if (v[a] && v[b] && v[b] < v[a] && visible(flatFields(kode).filter(x => x.k === b)[0] || {}, v)) err[b] = L('Tanggal tidak boleh sebelum ' + v[a], 'Must not be before ' + v[a]); });
   if (kode === 'aplikasi' && v.pengguna === 'Tim' && +v.jumlah > 0 && v.anggota) { const n = String(v.anggota).split(/\n+/).map(x => x.trim()).filter(Boolean).length; if (n !== +v.jumlah) err.anggota = L('Ada ' + n + ' nama, sedangkan jumlah pengguna ' + v.jumlah + ' orang. Samakan dulu ya.', n + ' names listed but ' + v.jumlah + ' users entered.'); }
+  if (kode === 'ruang' && multiHari(v) && v.tanggal && v.tanggal_selesai && v.tanggal_selesai <= v.tanggal) err.tanggal_selesai = L('Harus setelah tanggal mulai', 'Must be after the start date');
   if ((kode === 'ruang' || kode === 'event') && v.mulai && v.selesai && v.selesai <= v.mulai && /^\d\d:\d\d$/.test(v.mulai)) err.selesai = L('Jam selesai harus setelah jam mulai', 'End must be after start');
   return err;
 }
@@ -1009,12 +1050,271 @@ function berandaScreen() {
       recent.map(t => el('div', { class: 'card', style: 'flex-direction:row;align-items:center;padding:12px 14px' }, ic(layIcon(t.kode), LAY_BG[t.kode]),
         el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:14px' }, layName(t.kode, t.kategori)), el('span', { class: 'hint' }, fmtD(t.waktu) + ' · ' + t.untuk)),
         el('button', { class: 'btn soft sm', onclick: () => pesanLagi(t) }, L('Pesan lagi', 'Again'))))) : null,
+    el('button', { class: 'card jw-big', style: 'background:#E6F6EE;border-color:#CDEBDD', onclick: () => go('jadwal') },
+      el('span', { class: 'emo', style: 'font-size:28px' }, '🏢'),
+      el('div', { class: 'grow stack', style: 'gap:1px' }, el('div', { class: 'row', style: 'gap:6px' }, el('b', { style: 'font-size:15px' }, L('Jadwal ruang rapat', 'Meeting room schedule')), el('span', { class: 'jw-tag' }, L('Baru', 'New'))),
+        el('span', { class: 'hint', style: 'font-size:12.5px' }, L('Lihat ruang yang kosong dan pesan untuk kapan saja · WM1 Lt. 41', 'See free rooms and book for any time · WM1 Fl. 41'))), lic('chev')),
     el('button', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:14px;background:#FFF1E6;border-color:#FBE0CC;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)', onclick: () => go('saran') },
       el('span', { class: 'emo', style: 'font-size:28px' }, '💌'),
       el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Saran dan masukan untuk LMSt', 'Feedback for LMSt')), el('span', { class: 'hint', style: 'font-size:12.5px' }, L('Bantu kami melayani ARK Squad lebih baik', 'Help us serve the ARK Squad better'))), lic('chev')),
     layByKode('konsultasi') ? el('button', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:14px;background:#E8F2FD;border-color:#D4E6FA;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)', onclick: () => go('konsulsat') },
       el('span', { class: 'emo', style: 'font-size:28px' }, '🗓️'),
       el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Butuh diskusi dan konsultasi dengan LMSt?', 'Need to discuss with LMSt?')), el('span', { class: 'hint', style: 'font-size:12.5px' }, L('Yuk request penjadwalan: anggaran, SDM, event, pengadaan, aset dan arsip', 'Request a session: budget, HR, events, procurement, assets & archives'))), lic('chev')) : null
+  ], 'buat');
+}
+
+/* ============ JADWAL RUANG RAPAT untuk semua pegawai (v3.9.6) ============
+   Hanya tampil setelah masuk. Yang ditampilkan cuma ruang, jam dan satker; nama rapat dan pemesan tidak. */
+const JW_BUKA = 420, JW_TUTUP = 1080;
+const jwM = t => { const a = String(t || '0:0').split(':'); return (+a[0] || 0) * 60 + (+a[1] || 0); };
+const jwT = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+const jwJam = t => LANG === 'id' ? String(t || '').replace(':', '.') : String(t || '');
+const JW_JAM = []; for (let m = JW_BUKA; m <= JW_TUTUP; m += 30) JW_JAM.push(jwT(m));
+const jwIso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const jwAdd = (s, n) => { const d = dparse(s); d.setDate(d.getDate() + n); return jwIso(d); };
+const jwSenin = s => { const d = dparse(s); return jwAdd(s, -((d.getDay() + 6) % 7)); };
+const jwHari = s => { const d = dparse(s); return HARI[LANG][d.getDay()] + ', ' + fmtD(s); };
+const jwNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const jwOn = (b, s) => s >= b.d && s <= b.d2;
+const jwHariKe = (b, s) => b.d2 > b.d ? L(' · hari ', ' · day ') + (Math.round((dparse(s) - dparse(b.d)) / 864e5) + 1) + L(' dari ', ' of ') + (Math.round((dparse(b.d2) - dparse(b.d)) / 864e5) + 1) : '';
+const jwUrut = (a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : RUANG41.indexOf(a.r) - RUANG41.indexOf(b.r);
+const JWC = {};
+function jwMuat(dari, sampai) {
+  const k = dari + '|' + sampai, c = JWC[k];
+  if (c && Date.now() - c.t < 60000) return Promise.resolve(c.list);
+  return api({ action: 'jadwal_ruang', dari, sampai }).then(r => {
+    const list = (r.jadwal || []).filter(x => RUANG41.includes(x.ruang)).map(x => ({ r: x.ruang, d: x.tanggal, d2: x.tanggal_selesai && x.tanggal_selesai > x.tanggal ? x.tanggal_selesai : x.tanggal, m: x.mulai, s: x.selesai, sat: x.satker }));
+    JWC[k] = { t: Date.now(), list };
+    return list;
+  });
+}
+function jwSlot(list, r, s) {
+  const today = todayISO();
+  if (s < today) return [];
+  const mulai = s === today ? Math.max(JW_BUKA, Math.ceil(jwM(jwNow()) / 30) * 30) : JW_BUKA;
+  const busy = list.filter(b => b.r === r && jwOn(b, s)).map(b => [jwM(b.m), jwM(b.s)]).sort((a, b) => a[0] - b[0]);
+  const out = []; let t = mulai;
+  busy.forEach(([a, z]) => { if (a - t >= 30) out.push([t, a]); t = Math.max(t, z); });
+  if (JW_TUTUP - t >= 30) out.push([t, JW_TUTUP]);
+  return out;
+}
+/* Pesan: tanya satker dulu (formulir butuh satker), lalu buka formulir ruang yang sudah terisi */
+function jwPesan(prefill) {
+  if (!layByKode('ruang')) { toast(L('Layanan pemesanan ruangan belum tersedia.', 'Room booking is not available yet.'), true); return; }
+  openSheet(close => [
+    el('div', { class: 'between' }, el('b', { style: 'font-size:18px' }, '🏢 ' + L('Untuk satker mana?', 'For which unit?')), el('button', { class: 'iconbtn', 'aria-label': L('Tutup', 'Close'), onclick: close }, '✕')),
+    el('p', { class: 'hint', style: 'margin:0' }, (prefill.ruang ? prefill.ruang + (prefill.tanggal ? ' · ' + fmtD(prefill.tanggal) : '') + (prefill.mulai ? ' · ' + jwJam(prefill.mulai) + '–' + jwJam(prefill.selesai) : '') + '. ' : '') + L('Pilih satkernya, lalu formulir terbuka dan sudah terisi.', 'Pick the unit, then the form opens already filled in.')),
+    satkerGrid(s => { close(); S.untuk = s; go('form', { kode: 'ruang', prefill: Object.assign({ lokasi: LOK41, lama: '1 hari' }, prefill) }); })
+  ]);
+}
+function jwSlotPesan(r, s, a, z) { jwPesan({ ruang: r, tanggal: s, lama: '1 hari', mulai: jwT(a), selesai: jwT(Math.min(a + 60, z)) }); }
+function jwDenah() { bukaDenah('', n => jwPesan({ ruang: n })); }
+/* Pilih jam per 30 menit di dalam halaman (bukan roda jam iPhone). Hanya bagian ini yang digambar ulang. */
+function jamPicker(o, err, st, onPick) {
+  const wrap = el('div', { class: 'stack', style: 'gap:8px' });
+  const paint = () => {
+    const btn = (k, l) => {
+      const id = 'jw' + k + (++FID);
+      return el('div', { class: 'field' }, el('span', { class: 'lbl', id: id + 'l' }, L(l[0], l[1]), el('span', { class: 'req' }, ' *')),
+        el('button', { type: 'button', id, class: 'jw-jbtn' + (st.open === k ? ' open' : '') + (o[k] ? '' : ' empty'), 'aria-expanded': st.open === k ? 'true' : 'false', 'aria-labelledby': id + 'l ' + id,
+          onclick: () => { st.open = st.open === k ? '' : k; paint(); } }, o[k] ? jwJam(o[k]) : L('Pilih jam', 'Pick a time'), el('span', { 'aria-hidden': 'true' }, st.open === k ? '▴' : '▾')),
+        err && err[k] ? el('span', { class: 'err' }, err[k]) : null);
+    };
+    const k = st.open;
+    let panel = null;
+    if (k) {
+      const list = JW_JAM.filter(t => k === 'mulai' ? t < jwT(JW_TUTUP) : t > (o.mulai || jwT(JW_BUKA)));
+      panel = el('div', { class: 'jw-panel', role: 'group', 'aria-label': k === 'mulai' ? L('Pilih jam mulai', 'Pick a start time') : L('Pilih jam selesai', 'Pick an end time') },
+        el('span', { class: 'hint' }, k === 'mulai' ? L('Pilih jam mulai', 'Pick a start time') : L('Pilih jam selesai', 'Pick an end time') + (o.mulai ? L(' (setelah ', ' (after ') + jwJam(o.mulai) + ')' : '')),
+        el('div', { class: 'jw-jgrid' }, list.map(t => el('button', { type: 'button', class: 'chipbtn' + (o[k] === t ? ' on' : ''), 'aria-pressed': o[k] === t ? 'true' : 'false',
+          onclick: () => {
+            o[k] = t; if (err) delete err[k];
+            if (k === 'mulai') { if (o.selesai && o.selesai <= t) o.selesai = ''; st.open = o.selesai ? '' : 'selesai'; } else st.open = '';
+            paint(); if (onPick) onPick(k);
+          } }, jwJam(t)))));
+    }
+    wrap.replaceChildren(el('div', { class: 'grid2' }, btn('mulai', ['Jam mulai', 'Start']), btn('selesai', ['Jam selesai', 'End'])), panel);
+  };
+  paint();
+  return wrap;
+}
+function jwGagal(e, ulang) {
+  return el('div', { class: 'note peach', role: 'status' }, svg('warn', 20), el('span', { class: 'grow' }, L('Jadwal belum bisa dimuat. ', 'The schedule could not be loaded. ') + (e && e.message ? e.message : '')),
+    el('button', { class: 'btn sm line', style: 'flex:none', onclick: ulang }, L('Coba lagi', 'Retry')));
+}
+function jwNav(label, prev, next) {
+  return el('div', { class: 'between' },
+    el('button', { class: 'iconbtn', 'aria-label': L('Sebelumnya', 'Previous'), disabled: prev ? null : 'disabled', style: prev ? '' : 'opacity:.35;cursor:default', onclick: prev || null }, '‹'),
+    el('b', { style: 'font-size:14.5px;text-align:center' }, label),
+    el('button', { class: 'iconbtn', 'aria-label': L('Berikutnya', 'Next'), onclick: next }, '›'));
+}
+function jadwalScreen() {
+  const p = S.p, today = todayISO(), tab = p.tab || 'now';
+  const set = o => go('jadwal', Object.assign({}, p, o), true);
+  const simpan = () => history.replaceState({ screen: 'jadwal', p }, '');
+  const day = p.day && p.day > today ? p.day : today;
+  const wk = p.wk && p.wk > jwSenin(today) ? p.wk : jwSenin(today);
+  const mo = p.mo && p.mo > today.slice(0, 7) ? p.mo : today.slice(0, 7);
+  let dari, sampai;
+  if (tab === 'week') { dari = wk; sampai = jwAdd(wk, 6); }
+  else if (tab === 'month') { dari = mo + '-01'; const d = dparse(dari); sampai = jwIso(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+  else { dari = sampai = tab === 'now' ? today : day; }
+  const box = el('div', { class: 'stack', style: 'gap:10px' }, loadingBox());
+  let LIST = [];
+  const lihatHari = s => set({ tab: 'today', day: s });
+  const dayList = s => {
+    const list = LIST.filter(b => jwOn(b, s)).sort(jwUrut);
+    return el('div', { class: 'stack', style: 'gap:6px' },
+      el('div', { class: 'between' }, el('b', { style: 'font-size:14px;color:var(--muted2)' }, jwHari(s) + (s === today ? L(' · hari ini', ' · today') : '')),
+        s >= today ? el('button', { class: 'btn line sm', onclick: () => lihatHari(s) }, L('Pilih jam kosong', 'Pick a free time')) : el('span', { class: 'hint' }, L('Sudah lewat', 'Past'))),
+      list.length ? list.map(b => el('div', { class: 'jw-bk' }, el('span', { class: 'jw-jam' }, jwJam(b.m) + '–' + jwJam(b.s)), el('span', { class: 'grow' }, el('b', {}, b.r), el('div', { class: 'hint' }, b.sat + jwHariKe(b, s)))))
+        : el('div', { class: 'jw-bk' }, el('span', { class: 'hint' }, L('Semua ruang kosong', 'All rooms free'))));
+  };
+  const viewNow = () => {
+    const now = jwNow();
+    const stat = r => ({ cur: LIST.filter(b => b.r === r && jwOn(b, today) && b.m <= now && now < b.s)[0], next: LIST.filter(b => b.r === r && jwOn(b, today) && b.m > now).sort(jwUrut)[0] });
+    const rooms = RUANG41.filter(r => !p.kosong || !stat(r).cur);
+    return [
+      el('div', { class: 'between' }, el('b', { style: 'font-size:14px' }, jwHari(today) + ' · ' + jwJam(now)),
+        el('label', { class: 'jw-sw' }, el('input', { type: 'checkbox', checked: p.kosong ? 'checked' : null, onchange: e => { p.kosong = e.target.checked; simpan(); isi(); } }), L('Kosong saja', 'Free only'))),
+      el('div', { class: 'note blue' }, '💡', el('span', {}, L('Mau pesan untuk nanti sore, besok atau minggu depan? Buka ', 'Booking for later, tomorrow or next week? Open '), el('button', { class: 'jw-link', onclick: () => lihatHari(today) }, L('Hari ini', 'Today')), L(', lalu geser tanggalnya atau ketuk jam yang kosong.', ', then move the date or tap a free time.'))),
+      rooms.length ? rooms.map(r => {
+        const { cur, next } = stat(r), sl = jwSlot(LIST, r, today)[0];
+        return el('div', { class: 'jw-rm' },
+          el('div', { class: 'grow stack', style: 'gap:3px' }, el('b', {}, r), el('span', { class: 'hint' }, KAP41[r] + L(' orang', ' people') + (cur ? '' : next ? L(' · dipakai lagi ', ' · in use again ') + jwJam(next.m) : L(' · kosong sampai sore', ' · free until evening')))),
+          cur ? [el('span', { class: 'jw-st busy' }, L('Dipakai ', 'In use by ') + cur.sat + L(' s.d. ', ' until ') + jwJam(cur.s)), el('button', { class: 'btn line sm', onclick: () => lihatHari(today) }, L('Jam lain', 'Other time'))]
+            : [el('span', { class: 'jw-st free' }, L('Kosong', 'Free')), sl ? el('button', { class: 'btn sm', onclick: () => jwSlotPesan(r, today, sl[0], sl[1]) }, L('Pesan', 'Book')) : el('button', { class: 'btn line sm', onclick: () => lihatHari(jwAdd(today, 1)) }, L('Besok', 'Tomorrow'))]);
+      }) : el('div', { class: 'empty' }, L('Semua ruang sedang dipakai.', 'All rooms are in use.'))
+    ];
+  };
+  const pct = t => Math.max(0, Math.min(100, (jwM(t) - JW_BUKA) / (JW_TUTUP - JW_BUKA) * 100));
+  const viewHari = () => {
+    const s = day, list = LIST.filter(b => jwOn(b, s));
+    const pilih = el('input', { type: 'date', class: 'jw-dpick', 'aria-label': L('Pilih tanggal', 'Pick a date'), value: s, min: today });
+    pilih.addEventListener('change', e => { const v = e.target.value; if (v && v !== s && v >= today) lihatHari(v); });
+    return [
+      jwNav(jwHari(s) + (s === today ? L(' · hari ini', ' · today') : ''), s > today ? () => lihatHari(jwAdd(s, -1)) : null, () => lihatHari(jwAdd(s, 1))),
+      el('div', { class: 'between' }, el('label', { class: 'hint', style: 'display:flex;align-items:center;gap:8px' }, L('Pilih tanggal lain', 'Another date'), pilih),
+        s !== today ? el('button', { class: 'jw-link', onclick: () => lihatHari(today) }, L('Ke hari ini', 'Back to today')) : null),
+      el('div', { class: 'note green' }, '👆', el('span', {}, L('Ketuk jam yang kosong, formulir langsung terisi ruang, tanggal dan jamnya.', 'Tap a free time and the form fills in the room, date and time.'))),
+      el('span', { class: 'hint' }, list.length + L(' pemesanan · ', ' bookings · ') + RUANG41.filter(r => !list.some(b => b.r === r)).length + L(' ruang kosong seharian', ' rooms free all day')),
+      RUANG41.map(r => {
+        const sl = jwSlot(LIST, r, s), bk = list.filter(b => b.r === r).sort(jwUrut);
+        return el('div', { class: 'jw-rm', style: 'flex-direction:column;align-items:stretch;gap:8px' },
+          el('div', { class: 'between' }, el('b', {}, r), el('span', { class: 'hint' }, KAP41[r] + L(' orang', ' people'))),
+          el('div', { class: 'jw-tl', role: 'img', 'aria-label': r + ': ' + (bk.map(b => L('dipakai ', 'in use ') + jwJam(b.m) + '–' + jwJam(b.s)).join(', ') || L('kosong seharian', 'free all day')) },
+            bk.map(b => el('i', { style: 'left:' + pct(b.m) + '%;width:' + (pct(b.s) - pct(b.m)) + '%' })),
+            s === today ? el('span', { class: 'now', style: 'left:' + pct(jwNow()) + '%' }) : null),
+          bk.length ? el('span', { class: 'hint' }, bk.map(b => L('Dipakai ', 'In use ') + jwJam(b.m) + '–' + jwJam(b.s) + ' (' + b.sat + jwHariKe(b, s) + ')').join(' · ')) : null,
+          sl.length ? el('div', { class: 'jw-slots' }, sl.map(([a, z]) => el('button', { class: 'jw-slot', 'aria-label': L('Pesan ', 'Book ') + r + ' ' + jwHari(s) + L(', kosong ', ', free ') + jwJam(jwT(a)) + L(' sampai ', ' to ') + jwJam(jwT(z)), onclick: () => jwSlotPesan(r, s, a, z) }, '＋ ' + jwJam(jwT(a)) + '–' + jwJam(jwT(z)))))
+            : el('span', { class: 'hint' }, L('Tidak ada jam kosong lagi', 'No free time left')));
+      })
+    ];
+  };
+  const viewMinggu = () => {
+    const a = dparse(wk), z = dparse(jwAdd(wk, 4));
+    const label = a.getDate() + (a.getMonth() !== z.getMonth() ? ' ' + BULAN[LANG][a.getMonth()] : '') + '–' + z.getDate() + ' ' + BULAN[LANG][z.getMonth()] + ' ' + z.getFullYear();
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => jwAdd(wk, i)).filter((s, i) => i < 5 || LIST.some(b => jwOn(b, s)));
+    return [jwNav(label + (wk === jwSenin(today) ? L(' · minggu ini', ' · this week') : ''), wk > jwSenin(today) ? () => set({ wk: jwAdd(wk, -7) }) : null, () => set({ wk: jwAdd(wk, 7) })),
+      days.map(dayList), el('span', { class: 'hint' }, L('Sabtu dan Minggu tampil kalau ada pemesanan.', 'Saturday and Sunday show only when booked.'))];
+  };
+  const viewBulan = () => {
+    const first = mo + '-01', d0 = dparse(first), y = d0.getFullYear(), m = d0.getMonth();
+    const nd = new Date(y, m + 1, 0).getDate(), awal = (d0.getDay() + 6) % 7;
+    if (!p.sel || p.sel.slice(0, 7) !== mo) p.sel = mo === today.slice(0, 7) ? today : first;
+    const cells = [];
+    for (let i = 0; i < awal; i++) cells.push(el('span'));
+    for (let i = 1; i <= nd; i++) {
+      const s = mo + '-' + pad(i), n = LIST.filter(b => jwOn(b, s)).length, w = [0, 6].includes(dparse(s).getDay());
+      cells.push(el('button', { class: (w ? 'we ' : '') + (s < today ? 'past ' : '') + (s === today ? 'today ' : '') + (s === p.sel ? 'sel' : ''), 'aria-pressed': s === p.sel ? 'true' : 'false', 'aria-label': jwHari(s) + ', ' + (n ? n + L(' pemesanan', ' bookings') : L('kosong', 'free')), onclick: () => { p.sel = s; simpan(); isi(); } },
+        String(i), el('small', { style: n ? '' : 'color:transparent' }, n ? n + L(' rapat', ' mtg') : '·')));
+    }
+    const geser = k => { const d = new Date(y, m + k, 1); set({ mo: d.getFullYear() + '-' + pad(d.getMonth() + 1), sel: '' }); };
+    return [jwNav(BULAN[LANG][m] + ' ' + y, mo > today.slice(0, 7) ? () => geser(-1) : null, () => geser(1)),
+      el('div', { class: 'jw-cal' }, (LANG === 'id' ? ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).map(x => el('span', { class: 'h' }, x)), cells),
+      dayList(p.sel)];
+  };
+  const isi = () => box.replaceChildren(...nn(tab === 'today' ? viewHari() : tab === 'week' ? viewMinggu() : tab === 'month' ? viewBulan() : viewNow()));
+  const muat = () => {
+    box.replaceChildren(loadingBox());
+    jwMuat(dari, sampai).then(list => { if (S.screen === 'jadwal' && S.p === p) { LIST = list; isi(); } })
+      .catch(e => { if (S.screen === 'jadwal' && S.p === p) box.replaceChildren(jwGagal(e, () => { delete JWC[dari + '|' + sampai]; muat(); })); });
+  };
+  muat();
+  const T = [['now', L('Sekarang', 'Now')], ['today', L('Hari ini', 'Today')], ['week', L('Minggu ini', 'This week')], ['month', L('Bulan ini', 'This month')]];
+  return shell([
+    el('div', { class: 'top' }, backBtn(), el('h1', { class: 'h1 grow', style: 'font-size:22px' }, L('Jadwal ruang rapat', 'Meeting rooms') + ' 🏢')),
+    el('span', { class: 'hint', style: 'margin-top:-8px' }, L('Wisma Mulia 1, Lantai 41 · nama rapat dan pemesan tidak ditampilkan', 'Wisma Mulia 1, Floor 41 · meeting names and bookers are not shown')),
+    el('button', { class: 'btn line', onclick: jwDenah }, '📍 ' + L('Lihat denah ruang rapat', 'See the room map')),
+    el('button', { class: 'card jw-big', style: 'background:var(--lav);border-color:#DCD5FB', onclick: () => go('cariruang') },
+      el('span', { class: 'emo', style: 'font-size:26px' }, '✨'),
+      el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Mau kami pilihkan?', 'Want us to pick?')), el('span', { class: 'hint', style: 'font-size:12.5px' }, L('Isi tanggal, jam dan jumlah peserta, kami carikan ruang yang kosong', 'Enter the dates, time and people, we find free rooms'))), lic('chev')),
+    el('div', { class: 'jw-tabs', role: 'tablist' }, T.map(t => el('button', { role: 'tab', class: tab === t[0] ? 'on' : '', 'aria-selected': tab === t[0] ? 'true' : 'false', onclick: () => set({ tab: t[0], day: '', wk: '', mo: '', sel: '' }) }, t[1]))),
+    box
+  ], 'buat');
+}
+function cariRuangScreen() {
+  const p = S.p, today = todayISO();
+  const q = p.q || (p.q = { d: '', d2: '', mulai: '', selesai: '', n: '' });
+  const err = p.err || (p.err = {}), st = p.st || (p.st = { open: '' });
+  const hasil = el('div', { class: 'stack', role: 'status', 'aria-live': 'polite', style: 'gap:8px' });
+  const simpan = () => history.replaceState({ screen: 'cariruang', p }, '');
+  /* Kotak tanggal tidak digambar ulang saat diisi, supaya pemilih tanggal iPhone tidak tertutup. */
+  const fld = (k, lb, type, opt) => {
+    const id = 'q_' + k, upd = e => {
+      q[k] = e.target.value; simpan(); hasil.replaceChildren();
+      if (err[k]) { delete err[k]; const x = e.target.parentNode.querySelector('.err'); if (x) x.remove(); }
+    };
+    const inp = el('input', { id, class: 'in', type, value: q[k] || '', min: type === 'number' ? '1' : today, inputmode: type === 'number' ? 'numeric' : null, oninput: upd });
+    inp.addEventListener('change', upd);
+    return el('div', { class: 'field' }, el('label', { class: 'lbl', for: id }, L(lb[0], lb[1]), opt ? null : el('span', { class: 'req' }, ' *')), inp,
+      opt ? el('span', { class: 'hint' }, L('Kosongkan kalau 1 hari', 'Leave empty for 1 day')) : null, err[k] ? el('span', { class: 'err' }, err[k]) : null);
+  };
+  const form = el('div', { class: 'card', style: 'gap:14px' });
+  const gambar = () => form.replaceChildren(
+    el('div', { class: 'grid2' }, fld('d', ['Tanggal mulai', 'Start date'], 'date'), fld('d2', ['Tanggal selesai', 'End date'], 'date', true)),
+    jamPicker(q, err, st, () => { simpan(); hasil.replaceChildren(); }),
+    fld('n', ['Jumlah peserta', 'Participants'], 'number'),
+    cariBtn);
+  const cariBtn = el('button', { class: 'btn', onclick: () => cari() }, '🔍 ' + L('Cari ruang kosong', 'Find free rooms'));
+  const cari = () => {
+    const e = {};
+    ['d', 'mulai', 'selesai', 'n'].forEach(k => { if (!String(q[k] || '').trim()) e[k] = L('Wajib diisi', 'Required'); });
+    if (q.d && q.d < today) e.d = L('Tanggal sudah lewat', 'Date has passed');
+    if (q.d2 && q.d && q.d2 < q.d) e.d2 = L('Tidak boleh sebelum tanggal mulai', 'Must not be before the start date');
+    else if (q.d2 && q.d && (dparse(q.d2) - dparse(q.d)) / 864e5 > 30) e.d2 = L('Paling lama 31 hari', 'At most 31 days');
+    if (q.mulai && q.selesai && q.selesai <= q.mulai) e.selesai = L('Harus setelah jam mulai', 'Must be after the start');
+    if (q.n && !(+q.n > 0)) e.n = L('Isi angka yang benar', 'Enter a valid number');
+    Object.keys(err).forEach(k => delete err[k]); Object.assign(err, e);
+    if (Object.keys(e).length) { st.open = ''; gambar(); hasil.replaceChildren(); return; }
+    st.open = ''; gambar();
+    const akhir = q.d2 && q.d2 > q.d ? q.d2 : q.d, multi = akhir !== q.d, n = +q.n;
+    busy(cariBtn, async () => {
+      const list = await jwMuat(q.d, akhir);
+      const bentrok = r => list.filter(b => b.r === r && b.d <= akhir && b.d2 >= q.d && b.m < q.selesai && q.mulai < b.s);
+      const pas = RUANG41.filter(r => KAP41[r] >= n && !bentrok(r).length).sort((a, b) => KAP41[a] - KAP41[b] || RUANG41.indexOf(a) - RUANG41.indexOf(b));
+      const kecil = RUANG41.filter(r => KAP41[r] < n && !bentrok(r).length), dipakai = RUANG41.filter(r => KAP41[r] >= n && bentrok(r).length);
+      const kapan = (multi ? jwHari(q.d) + L(' sampai ', ' to ') + jwHari(akhir) : jwHari(q.d)) + ', ' + jwJam(q.mulai) + '–' + jwJam(q.selesai);
+      hasil.replaceChildren(...nn(
+        pas.length ? [
+          el('b', { style: 'font-size:15px' }, L('Ada ' + pas.length + ' ruang kosong untuk ' + n + ' orang', pas.length + ' free rooms for ' + n + ' people')),
+          el('span', { class: 'hint' }, kapan + (multi ? L(' · kosong di semua hari', ' · free on every day') : '')),
+          pas.map((r, i) => el('div', { class: 'jw-rm' },
+            el('div', { class: 'grow stack', style: 'gap:3px' }, el('div', { class: 'row', style: 'gap:6px' }, el('b', {}, r), i === 0 ? el('span', { class: 'jw-tag' }, L('Paling pas', 'Best fit')) : null),
+              el('span', { class: 'hint' }, L('Muat ', 'Seats ') + KAP41[r] + L(' orang', ' people'))),
+            el('span', { class: 'jw-st free' }, L('Kosong', 'Free')),
+            el('button', { class: 'btn sm', onclick: () => jwPesan({ ruang: r, lama: multi ? 'Lebih dari 1 hari' : '1 hari', tanggal: q.d, tanggal_selesai: multi ? akhir : '', mulai: q.mulai, selesai: q.selesai, peserta: String(n) }) }, L('Pesan', 'Book'))))
+        ] : el('div', { class: 'note peach' }, '🙏', el('span', {}, L('Belum ada ruang yang kosong dan muat ' + n + ' orang di waktu itu. Coba geser jamnya, atau pecah rapatnya per hari.', 'No free room fits ' + n + ' people at that time. Try another time, or split the meeting by day.'))),
+        dipakai.length ? el('span', { class: 'hint' }, L('Sudah dipakai di waktu itu: ', 'Already in use then: ') + dipakai.join(', ') + '.') : null,
+        kecil.length ? el('span', { class: 'hint' }, L('Kosong tapi kurang muat: ', 'Free but too small: ') + kecil.map(r => r + ' (' + KAP41[r] + ')').join(', ') + '.') : null));
+    });
+  };
+  gambar();
+  return shell([
+    el('div', { class: 'top' }, backBtn(), el('div', { class: 'grow stack', style: 'gap:2px' }, el('h1', { class: 'h1', style: 'font-size:21px' }, L('Mau kami pilihkan?', 'Want us to pick?') + ' ✨'),
+      el('span', { class: 'hint' }, L('Isi kapan dan berapa orang, kami carikan ruang yang kosong dan muat', 'Tell us when and how many, we find rooms that are free and fit')))),
+    el('button', { class: 'btn line', onclick: jwDenah }, '📍 ' + L('Lihat denah ruang rapat', 'See the room map')),
+    form, hasil
   ], 'buat');
 }
 
@@ -1103,6 +1403,7 @@ function formScreen() {
     const vals = Object.assign({}, S.p.prefill || {});
     flatFields(kode).forEach(f => { if (f.me && !vals[f.k]) vals[f.k] = S.me.nama; });
     if (kode === 'ruang') delete vals.cadangan;
+    if (kode === 'ruang' && !vals.lama) vals.lama = vals.tanggal_selesai && vals.tanggal && vals.tanggal_selesai > vals.tanggal ? 'Lebih dari 1 hari' : '1 hari';
     if (kode === 'ruang' && !vals.lokasi && vals.gedung) {
       const ok41 = /^(wisma\s*mulia\s*(1|i)|wm\s*1)$/i.test(String(vals.gedung).trim()) && String(vals.lantai || '').trim() === LANTAI41 && RUANG41.includes(vals.ruang);
       vals.lokasi = ok41 ? LOK41 : 'Lainnya';
@@ -1137,18 +1438,21 @@ function formScreen() {
     if (!F.clashBox) return;
     const v0 = F.vals;
     const v = is41(v0) ? Object.assign({}, v0, { gedung: GEDUNG41, lantai: LANTAI41 }) : v0;
-    if (!(v.lokasi && v.gedung && v.ruang && v.tanggal && v.mulai && v.selesai)) { F.clashBox.replaceChildren(); return; }
+    const t2 = multiHari(v0) ? v0.tanggal_selesai : '';
+    if (!(v.lokasi && v.gedung && v.ruang && v.tanggal && v.mulai && v.selesai) || (multiHari(v0) && !(t2 > v.tanggal))) { F.clashBox.replaceChildren(); return; }
+    const kapan = t2 ? fmtD(v.tanggal) + L(' sampai ', ' to ') + fmtD(t2) : fmtD(v.tanggal);
     clearTimeout(ct);
     ct = setTimeout(async () => {
       try {
-        const r = await api({ action: 'cek_ruang', gedung: v.gedung, lantai: v.lantai, ruang: v.ruang, tanggal: v.tanggal, mulai: v.mulai, selesai: v.selesai });
+        const r = await api({ action: 'cek_ruang', gedung: v.gedung, lantai: v.lantai, ruang: v.ruang, tanggal: v.tanggal, tanggal_selesai: t2, mulai: v.mulai, selesai: v.selesai });
+        const tglB = b => t2 || (b.tanggal_selesai && b.tanggal_selesai !== b.tanggal) ? (b.tanggal_selesai && b.tanggal_selesai !== b.tanggal ? fmtD(b.tanggal) + '–' + fmtD(b.tanggal_selesai) : fmtD(b.tanggal || v.tanggal)) + ' ' : '';
         F.clashBox.replaceChildren(r.bentrok.length
-          ? el('div', { class: 'note red', role: 'status' }, svg('warn', 20), el('span', {}, el('b', {}, L('Bentrok: ', 'Clash: ')), r.bentrok.map(b => L('sudah dipesan ', 'already booked by ') + b.untuk + ' ' + b.mulai + '–' + b.selesai).join('; ') + '. ' + L('Pilih jam atau ruangan lain.', 'Choose another time or room.')))
-          : el('div', { class: 'note green', role: 'status' }, svg('check', 20), el('span', {}, v.ruang + L(' kosong pada ', ' is free on ') + fmtD(v.tanggal) + ', ' + v.mulai + '–' + v.selesai + '.')));
+          ? el('div', { class: 'note red', role: 'status' }, svg('warn', 20), el('span', {}, el('b', {}, L('Bentrok: ', 'Clash: ')), r.bentrok.map(b => L('sudah dipesan ', 'already booked by ') + b.untuk + ' ' + tglB(b) + b.mulai + '–' + b.selesai).join('; ') + '. ' + L('Pilih jam atau ruangan lain.', 'Choose another time or room.')))
+          : el('div', { class: 'note green', role: 'status' }, svg('check', 20), el('span', {}, v.ruang + L(' kosong pada ', ' is free on ') + kapan + ', ' + v.mulai + '–' + v.selesai + '.')));
       } catch (e) { F.clashBox.replaceChildren(); }
     }, 500);
   };
-  F.onInput = (k) => { if (kode === 'ruang' && ['gedung', 'lantai', 'ruang', 'tanggal', 'mulai', 'selesai'].includes(k)) checkClash(); if (kode === 'ruang' && k === 'peserta') cekKap(); };
+  F.onInput = (k) => { if (kode === 'ruang' && ['gedung', 'lantai', 'ruang', 'tanggal', 'tanggal_selesai', 'mulai', 'selesai'].includes(k)) checkClash(); if (kode === 'ruang' && k === 'peserta') cekKap(); };
   draw();
   const panduanLines = lineList(L(lay.panduan, lay.panduanEn || lay.panduan));
   if (kode === 'update' && S.boot.kontakUpdate) panduanLines.push(L('Contact person: ', 'Contact person: ') + S.boot.kontakUpdate + '.');
@@ -1815,12 +2119,14 @@ function jadwalRuangScreen() {
   const mulai = S.p.w || isoOf(senin(todayISO()));
   const lok = S.p.lok || 'wm1';
   const tglOf = t => { const d = t.data || {}; const x = String(d.tanggal || d.tgl || ''); const m = /^(\d{4}-\d{2}-\d{2})/.exec(x) || /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x); return !m ? '' : m[3] ? m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) : m[1]; };
+  const tgl2Of = t => { const a = tglOf(t), b = String((t.data || {}).tanggal_selesai || ''); return /^\d{4}-\d{2}-\d{2}$/.test(b) && b > a ? b : a; };
+  const diHari = (t, iso) => { const a = tglOf(t); return !!a && iso >= a && iso <= tgl2Of(t); };
   const di41 = t => { const d = t.data || {}; return /^(wisma\s*mulia\s*(1|i)|wm\s*1)$/i.test(String(d.gedung || '').trim()) && String(d.lantai || '').trim() === LANTAI41; };
   const fill = () => {
     const d0 = new Date(mulai + 'T00:00:00');
     const hari = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); return d; });
     const isoHari = hari.map(isoOf);
-    const list = S.tim.tiket.filter(t => t.kode === 'ruang' && !['Dibatalkan', 'Tidak bisa diproses'].includes(t.status) && isoHari.includes(tglOf(t)) && (lok === 'semua' || di41(t)));
+    const list = S.tim.tiket.filter(t => t.kode === 'ruang' && !['Dibatalkan', 'Tidak bisa diproses'].includes(t.status) && isoHari.some(h => diHari(t, h)) && (lok === 'semua' || di41(t)));
     const tot = list.length;
     const geser = n => { const d = new Date(d0); d.setDate(d.getDate() + n * 7); go('jadwalruang', { w: isoOf(d), lok }, true); };
     box.replaceChildren(
@@ -1833,7 +2139,7 @@ function jadwalRuangScreen() {
         mulai !== isoOf(senin(todayISO())) ? el('button', { class: 'tab', onclick: () => go('jadwalruang', { lok }, true) }, L('Minggu ini', 'This week')) : null),
       ...hari.map((d, i) => {
         const iso = isoHari[i], libur = d.getDay() === 0 || d.getDay() === 6;
-        const isi = list.filter(t => tglOf(t) === iso).sort((a, b) => String((a.data || {}).mulai || '').localeCompare(String((b.data || {}).mulai || '')));
+        const isi = list.filter(t => diHari(t, iso)).sort((a, b) => String((a.data || {}).mulai || '').localeCompare(String((b.data || {}).mulai || '')));
         return el('div', { class: 'jr-day' },
           el('div', { class: 'jr-head' }, HARI[LANG][d.getDay()] + ', ' + fmtD(iso), iso === todayISO() ? pill(L('Hari ini', 'Today'), 'var(--pri-l)', 'var(--pri-d)') : null, libur ? pill(L('Akhir pekan', 'Weekend'), '#EEEAFE', '#4B3DB0') : null),
           isi.length ? isi.map(t => { const x = t.data || {}; const tempat = di41(t) ? (x.ruang || '') : [x.ruang, x.gedung, x.lantai ? L('Lt. ', 'Fl. ') + x.lantai : ''].filter(Boolean).join(', ');
@@ -2729,7 +3035,7 @@ function rekanCard(t) {
 /* ============ RENDER ============ */
 const SCREENS = {
   undangan: undanganScreen, login: loginScreen, buatkode: buatKodeScreen, beranda: berandaScreen, layanan: layananScreen, form: formScreen, sukses: suksesScreen,
-  mine: mineScreen, mdetail: mdetailScreen, ark: infoArkScreen, saran: saranScreen, konsulsat: konsulSatScreen, sarantim: saranTimScreen, struktur: strukturScreen, itkat: itKatScreen, ittopik: itTopikScreen, saya: sayaScreen, privasi: privasiScreen, faq: faqScreen,
+  mine: mineScreen, mdetail: mdetailScreen, ark: infoArkScreen, saran: saranScreen, jadwal: jadwalScreen, cariruang: cariRuangScreen, konsulsat: konsulSatScreen, sarantim: saranTimScreen, struktur: strukturScreen, itkat: itKatScreen, ittopik: itTopikScreen, saya: sayaScreen, privasi: privasiScreen, faq: faqScreen,
   papan: papanScreen, jadwalruang: jadwalRuangScreen, daftar: daftarScreen, tdetail: tdetailScreen, oper: operScreen, dispo: dispoScreen, kelolainfo: kelolaInfoScreen, resetkode: resetKodeScreen, rekap: rekapScreen, kalender: kalenderScreen, izin: izinScreen, kelolaark: kelolaArkScreen
 };
 const TEAM_ONLY = ['papan', 'jadwalruang', 'daftar', 'tdetail', 'oper', 'dispo', 'kelolainfo', 'resetkode', 'rekap', 'kelolaark'];

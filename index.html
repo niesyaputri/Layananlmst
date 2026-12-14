@@ -265,7 +265,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#F6B98E"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.6';
+const VERSI = '3.9.7';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -564,7 +564,7 @@ function hotelCore(cond, head) {
 const FORMS = {
   ruang: [
     { k: 'judul', l: ['Judul rapat', 'Meeting title'], t: 'text', req: true },
-    { k: 'pic', l: ['PIC rapat', 'Meeting PIC'], t: 'text', req: true, me: true },
+    { k: 'pic', l: ['Nama PIC rapat', 'Meeting PIC name'], t: 'text', req: true, ph: ['Contoh: Budi Santoso', 'E.g. Budi Santoso'], hint: ['Ketik manual, boleh berbeda dari pemesan. Nama ini tampil di jadwal ruang rapat dan layar TV.', 'Type it in; it can differ from the booker. This name shows on the room schedule and the TV screen.'] },
     { k: 'lokasi', l: ['Gedung', 'Building'], t: 'chips', opt: O([LOK41, 'WM1 Fl. 41'], ['Lainnya', 'Other']), req: true },
     { k: 'ruang', l: ['Pilih ruangan', 'Choose a room'], t: 'chips', box: 'ruang41', opt: O(...RUANG41), req: true, sub: n => KAP41[n] + L(' orang', ' people'), hint: ['Wisma Mulia 1, Lantai 41. Angka di bawah nama ruangan adalah kapasitasnya.', 'Wisma Mulia 1, Floor 41. The number under each room is its capacity.'], show: is41 },
     { t: 'denah', show: is41 },
@@ -576,6 +576,7 @@ const FORMS = {
     { t: 'pair', show: multiHari, f: [{ k: 'tanggal', l: ['Tanggal mulai', 'Start date'], t: 'date', req: true }, { k: 'tanggal_selesai', l: ['Tanggal selesai', 'End date'], t: 'date', req: true }] },
     { t: 'jampair', f: [{ k: 'mulai', l: ['Jam mulai', 'Start'], t: 'jam', req: true }, { k: 'selesai', l: ['Jam selesai', 'End'], t: 'jam', req: true }] },
     { t: 'note', tone: 'blue', ic: 'info', l: ['Jam yang sama berlaku untuk setiap hari rapat.', 'The same hours apply to every day of the meeting.'], show: multiHari },
+    { t: 'note', tone: 'blue', ic: 'info', l: ['Jangan lupa check-in di Halloo, paling lambat 30 menit setelah rapat mulai. Kalau tidak check-in, pemesanan batal otomatis dan ruangnya dibuka lagi.', 'Remember to check in on Halloo, at the latest 30 minutes after the start. Without a check-in, the booking is cancelled automatically and the room is freed.'], show: is41 },
     { t: 'clash' },
     { k: 'peserta', l: ['Jumlah peserta', 'Participants'], t: 'number', req: true },
     { t: 'kap' },
@@ -1038,12 +1039,19 @@ function konsulSatScreen() {
 }
 function berandaScreen() {
   const info = (S.boot && S.boot.info) || [];
+  const qr = qrRuang();
+  const ciList = (S.mine || []).filter(t => { const c = ciInfo(t); return c && c.st === 'buka'; }).sort((a, b) => (b.data.ruang === qr) - (a.data.ruang === qr));
+  const qrCi = qr && ciList.some(t => t.data.ruang === qr);
   const recent = [];
   (S.mine || []).forEach(t => { if (t.kode && FORMS[t.kode] && !recent.some(x => x.kode === t.kode) && recent.length < 2) recent.push(t); });
   return shell([
     el('div', { class: 'between' }, el('div', { class: 'stack', style: 'gap:0' }, el('span', { class: 'small' }, greet() + ' ☀️'), el('span', { class: 'fr', style: 'font-size:22px' }, L('Halo, ', 'Hi, ') + short(S.me.nama) + ' 👋'))),
     el('div', { class: 'stack', style: 'gap:2px' }, el('span', { class: 'fr', style: 'font-size:18px' }, L('Hi, kamu butuh bantuan? 👋', 'Hi, need a hand? 👋')), el('span', { class: 'hint', style: 'font-size:13.5px' }, '🏢 ' + L('Pilih dulu ya untuk satker mana.', 'First, pick which unit it is for.'))),
-    qrRuang() ? el('div', { class: 'note blue', role: 'status' }, '📍', el('span', { class: 'grow' }, el('b', {}, L('Pesan Ruang ' + qrRuang() + '. ', 'Book ' + qrRuang() + '. ')), L('Pilih dulu satkernya, lalu formulir langsung terbuka dengan ruangan ini.', 'Pick the unit first, then the form opens with this room.')),
+    ciList.map(t => { const b = el('button', { class: 'btn sm', style: 'flex:none', onclick: () => ciKirim(t, b) }, L('Check-in', 'Check in'));
+      return el('div', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:14px;background:#E6F6EE;border-color:#CDEBDD' }, el('span', { class: 'emo', style: 'font-size:26px' }, '📍'),
+        el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Waktunya check-in · ', 'Time to check in · ') + t.data.ruang),
+          el('span', { class: 'hint', style: 'font-size:12.5px' }, jwJam(t.data.mulai) + '–' + jwJam(t.data.selesai) + L(' · paling lambat ', ' · by ') + ciJam(t.data._batas) + L(', kalau tidak batal otomatis', ', or it is cancelled'))), b); }),
+    qr && !qrCi ? el('div', { class: 'note blue', role: 'status' }, '📍', el('span', { class: 'grow' }, el('b', {}, L('Pesan Ruang ' + qrRuang() + '. ', 'Book ' + qrRuang() + '. ')), L('Pilih dulu satkernya, lalu formulir langsung terbuka dengan ruangan ini.', 'Pick the unit first, then the form opens with this room.')),
       el('button', { class: 'btn sm line', style: 'flex:none', onclick: () => { qrRuangHapus(); render(); } }, L('Batal', 'Cancel'))) : null,
     satkerGrid(s => { S.untuk = s; const r = qrRuang(); if (r) { qrRuangHapus(); go('form', { kode: 'ruang', prefill: { lokasi: LOK41, ruang: r } }); } else go('layanan'); }),
     recent.length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '🔁 ' + L('Pesan lagi', 'Order again')),
@@ -1064,7 +1072,7 @@ function berandaScreen() {
 }
 
 /* ============ JADWAL RUANG RAPAT untuk semua pegawai (v3.9.6) ============
-   Hanya tampil setelah masuk. Yang ditampilkan cuma ruang, jam dan satker; nama rapat dan pemesan tidak. */
+   Hanya tampil setelah masuk. Yang ditampilkan ruang, jam, satker dan (v3.9.7) nama PIC rapat; nama rapat tidak. */
 const JW_BUKA = 420, JW_TUTUP = 1080;
 const jwM = t => { const a = String(t || '0:0').split(':'); return (+a[0] || 0) * 60 + (+a[1] || 0); };
 const jwT = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
@@ -1077,13 +1085,15 @@ const jwHari = s => { const d = dparse(s); return HARI[LANG][d.getDay()] + ', ' 
 const jwNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const jwOn = (b, s) => s >= b.d && s <= b.d2;
 const jwHariKe = (b, s) => b.d2 > b.d ? L(' · hari ', ' · day ') + (Math.round((dparse(s) - dparse(b.d)) / 864e5) + 1) + L(' dari ', ' of ') + (Math.round((dparse(b.d2) - dparse(b.d)) / 864e5) + 1) : '';
+const jwPic = b => b.pic ? ' · PIC ' + b.pic : '';
+const jwCi = (b, s) => b.ci === 'menunggu' && s === b.d && b.bt ? L(' · menunggu check-in s.d. ', ' · check-in by ') + jwJam(b.bt.slice(11, 16)) : '';
 const jwUrut = (a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : RUANG41.indexOf(a.r) - RUANG41.indexOf(b.r);
 const JWC = {};
 function jwMuat(dari, sampai) {
   const k = dari + '|' + sampai, c = JWC[k];
   if (c && Date.now() - c.t < 60000) return Promise.resolve(c.list);
   return api({ action: 'jadwal_ruang', dari, sampai }).then(r => {
-    const list = (r.jadwal || []).filter(x => RUANG41.includes(x.ruang)).map(x => ({ r: x.ruang, d: x.tanggal, d2: x.tanggal_selesai && x.tanggal_selesai > x.tanggal ? x.tanggal_selesai : x.tanggal, m: x.mulai, s: x.selesai, sat: x.satker }));
+    const list = (r.jadwal || []).filter(x => RUANG41.includes(x.ruang)).map(x => ({ r: x.ruang, d: x.tanggal, d2: x.tanggal_selesai && x.tanggal_selesai > x.tanggal ? x.tanggal_selesai : x.tanggal, m: x.mulai, s: x.selesai, sat: x.satker, pic: x.pic || '', ci: x.checkin || '', bt: x.batas || '' }));
     JWC[k] = { t: Date.now(), list };
     return list;
   });
@@ -1167,7 +1177,7 @@ function jadwalScreen() {
     return el('div', { class: 'stack', style: 'gap:6px' },
       el('div', { class: 'between' }, el('b', { style: 'font-size:14px;color:var(--muted2)' }, jwHari(s) + (s === today ? L(' · hari ini', ' · today') : '')),
         s >= today ? el('button', { class: 'btn line sm', onclick: () => lihatHari(s) }, L('Pilih jam kosong', 'Pick a free time')) : el('span', { class: 'hint' }, L('Sudah lewat', 'Past'))),
-      list.length ? list.map(b => el('div', { class: 'jw-bk' }, el('span', { class: 'jw-jam' }, jwJam(b.m) + '–' + jwJam(b.s)), el('span', { class: 'grow' }, el('b', {}, b.r), el('div', { class: 'hint' }, b.sat + jwHariKe(b, s)))))
+      list.length ? list.map(b => el('div', { class: 'jw-bk' }, el('span', { class: 'jw-jam' }, jwJam(b.m) + '–' + jwJam(b.s)), el('span', { class: 'grow' }, el('b', {}, b.r), el('div', { class: 'hint' }, b.sat + jwPic(b) + jwHariKe(b, s) + jwCi(b, s)))))
         : el('div', { class: 'jw-bk' }, el('span', { class: 'hint' }, L('Semua ruang kosong', 'All rooms free'))));
   };
   const viewNow = () => {
@@ -1181,7 +1191,7 @@ function jadwalScreen() {
       rooms.length ? rooms.map(r => {
         const { cur, next } = stat(r), sl = jwSlot(LIST, r, today)[0];
         return el('div', { class: 'jw-rm' },
-          el('div', { class: 'grow stack', style: 'gap:3px' }, el('b', {}, r), el('span', { class: 'hint' }, KAP41[r] + L(' orang', ' people') + (cur ? '' : next ? L(' · dipakai lagi ', ' · in use again ') + jwJam(next.m) : L(' · kosong sampai sore', ' · free until evening')))),
+          el('div', { class: 'grow stack', style: 'gap:3px' }, el('b', {}, r), el('span', { class: 'hint' }, KAP41[r] + L(' orang', ' people') + (cur ? jwPic(cur) + jwCi(cur, today) : next ? L(' · dipakai lagi ', ' · in use again ') + jwJam(next.m) : L(' · kosong sampai sore', ' · free until evening')))),
           cur ? [el('span', { class: 'jw-st busy' }, L('Dipakai ', 'In use by ') + cur.sat + L(' s.d. ', ' until ') + jwJam(cur.s)), el('button', { class: 'btn line sm', onclick: () => lihatHari(today) }, L('Jam lain', 'Other time'))]
             : [el('span', { class: 'jw-st free' }, L('Kosong', 'Free')), sl ? el('button', { class: 'btn sm', onclick: () => jwSlotPesan(r, today, sl[0], sl[1]) }, L('Pesan', 'Book')) : el('button', { class: 'btn line sm', onclick: () => lihatHari(jwAdd(today, 1)) }, L('Besok', 'Tomorrow'))]);
       }) : el('div', { class: 'empty' }, L('Semua ruang sedang dipakai.', 'All rooms are in use.'))
@@ -1205,7 +1215,7 @@ function jadwalScreen() {
           el('div', { class: 'jw-tl', role: 'img', 'aria-label': r + ': ' + (bk.map(b => L('dipakai ', 'in use ') + jwJam(b.m) + '–' + jwJam(b.s)).join(', ') || L('kosong seharian', 'free all day')) },
             bk.map(b => el('i', { style: 'left:' + pct(b.m) + '%;width:' + (pct(b.s) - pct(b.m)) + '%' })),
             s === today ? el('span', { class: 'now', style: 'left:' + pct(jwNow()) + '%' }) : null),
-          bk.length ? el('span', { class: 'hint' }, bk.map(b => L('Dipakai ', 'In use ') + jwJam(b.m) + '–' + jwJam(b.s) + ' (' + b.sat + jwHariKe(b, s) + ')').join(' · ')) : null,
+          bk.length ? el('span', { class: 'hint' }, bk.map(b => L('Dipakai ', 'In use ') + jwJam(b.m) + '–' + jwJam(b.s) + ' (' + b.sat + jwPic(b) + jwHariKe(b, s) + jwCi(b, s) + ')').join(' · ')) : null,
           sl.length ? el('div', { class: 'jw-slots' }, sl.map(([a, z]) => el('button', { class: 'jw-slot', 'aria-label': L('Pesan ', 'Book ') + r + ' ' + jwHari(s) + L(', kosong ', ', free ') + jwJam(jwT(a)) + L(' sampai ', ' to ') + jwJam(jwT(z)), onclick: () => jwSlotPesan(r, s, a, z) }, '＋ ' + jwJam(jwT(a)) + '–' + jwJam(jwT(z)))))
             : el('span', { class: 'hint' }, L('Tidak ada jam kosong lagi', 'No free time left')));
       })
@@ -1244,7 +1254,7 @@ function jadwalScreen() {
   const T = [['now', L('Sekarang', 'Now')], ['today', L('Hari ini', 'Today')], ['week', L('Minggu ini', 'This week')], ['month', L('Bulan ini', 'This month')]];
   return shell([
     el('div', { class: 'top' }, backBtn(), el('h1', { class: 'h1 grow', style: 'font-size:22px' }, L('Jadwal ruang rapat', 'Meeting rooms') + ' 🏢')),
-    el('span', { class: 'hint', style: 'margin-top:-8px' }, L('Wisma Mulia 1, Lantai 41 · nama rapat dan pemesan tidak ditampilkan', 'Wisma Mulia 1, Floor 41 · meeting names and bookers are not shown')),
+    el('span', { class: 'hint', style: 'margin-top:-8px' }, L('Wisma Mulia 1, Lantai 41 · yang tampil satker dan PIC, nama rapat tidak', 'Wisma Mulia 1, Floor 41 · shows the unit and PIC, not the meeting name')),
     el('button', { class: 'btn line', onclick: jwDenah }, '📍 ' + L('Lihat denah ruang rapat', 'See the room map')),
     el('button', { class: 'card jw-big', style: 'background:var(--lav);border-color:#DCD5FB', onclick: () => go('cariruang') },
       el('span', { class: 'emo', style: 'font-size:26px' }, '✨'),
@@ -1316,6 +1326,35 @@ function cariRuangScreen() {
     el('button', { class: 'btn line', onclick: jwDenah }, '📍 ' + L('Lihat denah ruang rapat', 'See the room map')),
     form, hasil
   ], 'buat');
+}
+
+/* ============ CHECK-IN RUANG RAPAT (v3.9.7) ============
+   Pemesanan WM1 Lt. 41 sejak v3.9.7 menyimpan _batas. Check-in mulai 30 menit sebelum rapat sampai _batas. */
+const CI_AWAL = 30;
+function ciNow() { const d = new Date(); return todayISO() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function ciGeser(tgl, jam, n) { const d = dparse(tgl), a = String(jam || '0:0').split(':'); d.setHours(+a[0] || 0, (+a[1] || 0) + n, 0, 0); return jwIso(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+const ciJam = s => jwJam(String(s || '').slice(11, 16));
+function ciInfo(t) {
+  const d = (t && t.data) || {};
+  if (!t || t.kode !== 'ruang' || !d._batas || ['Dibatalkan', 'Tidak bisa diproses'].includes(t.status)) return null;
+  if (d._checkin) return { st: 'sudah', jam: d._checkin };
+  const kini = ciNow(), buka = ciGeser(d.tanggal, d.mulai, -CI_AWAL);
+  return { st: kini < buka ? 'belum' : kini <= d._batas ? 'buka' : 'lewat', buka, batas: d._batas };
+}
+function ciKirim(t, btn) {
+  return busy(btn, async () => { await api({ action: 'checkin_ruang', no: t.no }); qrRuangHapus(); await loadMine(); toast(L('Check-in berhasil. Selamat rapat!', 'Checked in. Have a good meeting!')); render(); });
+}
+function ciCard(t) {
+  const c = ciInfo(t);
+  if (!c) return null;
+  if (c.st === 'sudah') return el('div', { class: 'note green' }, '✅', el('span', {}, L('Sudah check-in ', 'Checked in ') + fmtDT(c.jam)));
+  if (c.st === 'lewat') return el('div', { class: 'note red' }, '⏰', el('span', {}, L('Batas check-in pukul ', 'The check-in deadline ') + ciJam(c.batas) + L(' sudah lewat, jadi pemesanan ini dibatalkan otomatis dan ruangnya dibuka lagi.', ' has passed, so this booking is cancelled automatically and the room is freed.')));
+  const b = el('button', { class: 'btn', onclick: () => ciKirim(t, b) }, '📍 ' + L('Check-in sekarang', 'Check in now'));
+  return el('div', { class: 'card', style: 'background:#E6F6EE;border-color:#CDEBDD' }, el('span', { class: 'sec' }, '📍 ' + L('Check-in ruang rapat', 'Room check-in')),
+    el('span', { class: 'hint' }, c.st === 'buka'
+      ? L('Check-in paling lambat pukul ', 'Check in by ') + ciJam(c.batas) + L('. Kalau tidak check-in, pemesanan batal otomatis.', '. Without a check-in, the booking is cancelled automatically.')
+      : L('Check-in bisa mulai ', 'Check-in opens ') + fmtDT(c.buka) + L(' sampai pukul ', ' until ') + ciJam(c.batas) + L('. Kalau tidak check-in, pemesanan batal otomatis.', '. Without a check-in, the booking is cancelled automatically.')),
+    c.st === 'buka' ? b : null);
 }
 
 /* ============ SARAN & MASUKAN (pegawai) ============ */
@@ -1478,7 +1517,7 @@ function formScreen() {
       if (pics.length) { body.pics = pics; body.pinKabag = S.pinKabag; }
       const r = await api(body);
       FORM = null; S.mine = null; if (pics.length) S.tim = null;
-      go('sukses', { no: r.no, target: r.target, tim: r.tim, pic: r.pic || [], kode, viaLink, untuk: S.untuk, lines: s.lines }, true);
+      go('sukses', { no: r.no, target: r.target, tim: r.tim, pic: r.pic || [], kode, viaLink, untuk: S.untuk, lines: s.lines, checkin: r.checkin || '' }, true);
     }).then(() => { if (w && S.screen !== 'sukses') toast(L('Tiket belum terbuat, coba kirim lagi.', 'Ticket not created, try again.'), true); });
     if (pics.length) withKabag(kirim); else kirim();
   };
@@ -1503,6 +1542,8 @@ function suksesScreen() {
       kv(L('Layanan', 'Service'), layName(p.kode)), kv(L('Untuk satker', 'For unit'), p.untuk),
       kv(L('Ditangani', 'Handled by'), p.pic && p.pic.length ? 'PIC ' + p.pic.map(short).join(', ') : p.tim && p.tim.length ? L('Tim ', 'Team ') + p.tim.map(short).join(', ') : L('Kepala Bagian menentukan PIC', 'The head assigns a PIC')),
       kv(L('Target selesai', 'Target'), fmtD(p.target, true))),
+    p.checkin ? el('div', { class: 'note blue', role: 'note' }, '📍', el('span', {}, el('b', {}, L('Jangan lupa check-in. ', 'Remember to check in. ')),
+      L('Buka Halloo atau pindai QR di pintu ruang, mulai 30 menit sebelum rapat sampai ', 'Open Halloo or scan the QR on the room door, from 30 minutes before the meeting until ') + fmtDT(p.checkin) + L('. Kalau tidak check-in, pemesanan batal otomatis.', '. Without a check-in, the booking is cancelled automatically.'))) : null,
     p.viaLink ? el('button', { class: 'btn ghost', onclick: () => { let l = String(S.boot.linkUpdate || ''); if (!/^https?:\/\//.test(l)) l = 'https://' + l; window.open(l, '_blank', 'noopener'); } }, L('Buka formulir Microsoft', 'Open Microsoft form')) : null,
     el('button', { class: 'btn wa', onclick: () => waOpen(waTicketNew(p)) }, lic('wa'), L('Bagikan ke WhatsApp', 'Share to WhatsApp')),
     el('button', { class: 'btn', onclick: () => openMine() }, L('Lihat Permintaanku', 'See my requests')),
@@ -1628,6 +1669,7 @@ function mdetailScreen() {
       t.alasan ? el('div', { class: 'note red' }, svg('ban', 20), el('span', {}, t.alasan)) : null,
       t.catatan ? el('div', { class: 'note blue' }, svg('mail', 20), el('span', {}, t.catatan)) : null),
     isShared(t) ? el('div', { class: 'note blue' }, '👥', el('span', {}, L('Dibagikan oleh ', 'Shared by ') + t.nama + L('. Kamu bisa memantau dan ikut chat.', '. You can follow and chat.'))) : null,
+    ciCard(t),
     komCard(t, false),
     rekanCard(t),
     clCard(t, false),

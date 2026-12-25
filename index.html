@@ -578,7 +578,7 @@ const is41 = v => v.lokasi === LOK41;
 const isLain = v => v.lokasi === 'Lainnya';
 const multiHari = v => v.lama === 'Lebih dari 1 hari';
 /* Denah Lantai 41 (v3.9.10): tampilan baru mengikuti gambar Putri. Kotak tiap ruang [x, y, lebar, tinggi, kode]. */
-const DENAH41 = { 'Rapat Khusus 1': [380, 26, 215, 78, 'RK 1'], 'Auditor Eksternal 1': [380, 118, 215, 78, 'AE 1'], 'Auditor Eksternal 2': [612, 62, 160, 134, 'AE 2'], 'Rapat Besar 1': [806, 30, 150, 72, 'RB 1'], 'Serbaguna 1': [806, 116, 150, 72, 'SG 1'], 'Serbaguna 2': [806, 202, 150, 72, 'SG 2'], 'Rapat Khusus 2': [806, 288, 150, 72, 'RK 2'], 'Serbaguna 3': [806, 374, 150, 72, 'SG 3'], 'Serbaguna 4': [806, 460, 150, 72, 'SG 4'], 'Rapat Besar 2': [806, 546, 150, 72, 'RB 2'] };
+const DENAH41 = { 'Rapat Khusus 1': [303, 36, 284, 84, 'RK 1'], 'Auditor Eksternal 1': [305, 142, 137, 122, 'AE 1'], 'Auditor Eksternal 2': [454, 142, 135, 122, 'AE 2'], 'Rapat Besar 1': [749, 33, 206, 72, 'RB 1'], 'Serbaguna 1': [749, 117, 206, 72, 'SG 1'], 'Serbaguna 2': [749, 201, 206, 72, 'SG 2'], 'Rapat Khusus 2': [749, 285, 206, 72, 'RK 2'], 'Serbaguna 3': [749, 369, 206, 72, 'SG 3'], 'Serbaguna 4': [749, 453, 206, 72, 'SG 4'], 'Rapat Besar 2': [749, 537, 206, 72, 'RB 2'] };
 const DENAH41_URUT = ['Rapat Khusus 1', 'Auditor Eksternal 1', 'Auditor Eksternal 2', 'Rapat Besar 1', 'Serbaguna 1', 'Rapat Khusus 2', 'Rapat Besar 2', 'Serbaguna 2', 'Serbaguna 3', 'Serbaguna 4'];
 function denah41(pilih, onPick) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -588,30 +588,33 @@ function denah41(pilih, onPick) {
   const s = mk('svg', { viewBox: '0 0 1000 720', role: 'img', 'aria-label': L('Denah ruang rapat Lantai 41', 'Floor 41 meeting room map'), style: "width:100%;height:auto;display:block;font-family:'Plus Jakarta Sans',sans-serif" });
   const defs = mk('defs', {});
   const lg = (id, a, b) => { const g = mk('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 }); g.append(mk('stop', { offset: 0, 'stop-color': a }), mk('stop', { offset: 1, 'stop-color': b })); defs.append(g); };
-  lg('dn-drpk', '#DCE5FB', '#C7D5F7'); lg('dn-dpai', '#E3EAFC', '#D3DFF8'); lg('dn-dpik', '#F1EDFB', '#E2DCF5'); lg('dn-pilih', '#91ACF0', '#304B9B');
+  lg('dn-drpk', '#DCE5FB', '#C3D2F6'); lg('dn-dpai', '#E3EAFC', '#CFDCF8'); lg('dn-dpik', '#EFEAFB', '#DED6F4'); lg('dn-pimp', '#FFF8E1', '#F8EBC4'); lg('dn-pilih', '#91ACF0', '#304B9B');
   const bay = mk('filter', { id: 'dn-bay', x: '-10%', y: '-10%', width: '120%', height: '130%' }); bay.append(mk('feDropShadow', { dx: 0, dy: 4, stdDeviation: 6, 'flood-color': '#5678D5', 'flood-opacity': '0.16' })); defs.append(bay);
+  const jas = (cx, cy, sc) => { const g = mk('g', { transform: 'translate(' + cx + ' ' + cy + ') scale(' + sc + ')' }); g.append(mk('circle', { cx: 0, cy: -14, r: 9, fill: '#304B9B' }), mk('path', { d: 'M-17 16c0-12 7-18 17-18s17 6 17 18z', fill: '#5678D5' }), mk('path', { d: 'M-4 -2l4 6 4-6-2 14h-4z', fill: '#304B9B' })); return g; };
+  const gx = (t, kids) => { const g = mk('g', { transform: t }); g.append(...kids); return g; };
   s.append(defs,
-    mk('path', { d: 'M48 10H952a18 18 0 0 1 18 18V238l26 92-26 92V622a18 18 0 0 1-18 18H48a18 18 0 0 1-18-18V422L4 330l26-92V28A18 18 0 0 1 48 10z', fill: '#F5F8FF', stroke: '#7C96DC', 'stroke-width': 4 }),
-    mk('rect', { x: 32, y: 12, width: 330, height: 236, rx: 16, fill: 'url(#dn-drpk)' }), mk('rect', { x: 362, y: 12, width: 428, height: 236, fill: '#EAF0FD' }), mk('rect', { x: 790, y: 12, width: 178, height: 626, fill: '#EEF2FD' }),
-    mk('rect', { x: 32, y: 430, width: 380, height: 208, rx: 16, fill: 'url(#dn-dpik)' }), mk('rect', { x: 412, y: 430, width: 378, height: 208, fill: 'url(#dn-dpai)' }),
-    orang(196, 100, 1.5, '#5678D5'), tx(196, 160, 36, 800, '#1B2250', 'DRPK'),
-    tx(576, 236, 26, 800, '#304B9B', 'DPAI'),
-    orang(222, 500, 1.5, '#7A6BB0'), tx(222, 560, 36, 800, '#3E3466', 'DPIK'),
-    orang(600, 500, 1.5, '#5678D5'), tx(600, 560, 32, 800, '#1B2250', L('Ruang Pimpinan', 'Leadership offices')),
-    mk('rect', { x: 14, y: 254, width: 150, height: 170, rx: 20, fill: '#FFFFFF', stroke: '#DCE5FB', 'stroke-width': 2, filter: 'url(#dn-bay)' }),
-    mk('path', { d: 'M76 290v26a8 8 0 0 0 16 0v-26M84 290v58M106 290c-9 0-12 12-12 22s5 12 8 12v24h6V290z', fill: 'none', stroke: '#304B9B', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
-    tx(89, 382, 22, 800, '#1B2250', L('Ruang', 'Dining')), tx(89, 408, 22, 800, '#1B2250', L('Makan', 'room')),
-    mk('rect', { x: 196, y: 262, width: 568, height: 156, rx: 30, fill: '#FFFFFF', stroke: '#DCE5FB', 'stroke-width': 2, filter: 'url(#dn-bay)' }),
-    mk('line', { x1: 385, y1: 290, x2: 385, y2: 392, stroke: '#DCE5FB', 'stroke-width': 2 }), mk('line', { x1: 575, y1: 290, x2: 575, y2: 392, stroke: '#DCE5FB', 'stroke-width': 2 }));
+    mk('path', { d: 'M48 10H952a18 18 0 0 1 18 18V238l26 92-26 92V622a18 18 0 0 1-18 18H48a18 18 0 0 1-18-18V422L4 330l26-92V28A18 18 0 0 1 48 10z', fill: '#F5F8FF', stroke: '#5678D5', 'stroke-width': 4 }),
+    mk('rect', { x: 33, y: 13, width: 254, height: 295, rx: 14, fill: 'url(#dn-drpk)' }), mk('rect', { x: 287, y: 13, width: 313, height: 295, fill: '#EDF2FD' }), mk('rect', { x: 600, y: 13, width: 129, height: 295, fill: 'url(#dn-dpai)' }),
+    mk('rect', { x: 731, y: 13, width: 236, height: 624, fill: '#EEF2FD' }),
+    mk('rect', { x: 33, y: 471, width: 361, height: 166, rx: 14, fill: 'url(#dn-dpik)' }), mk('rect', { x: 394, y: 471, width: 337, height: 166, fill: 'url(#dn-pimp)' }),
+    orang(160, 110, 1.5, '#5678D5'), tx(160, 172, 30, 800, '#1B2250', L('Ruang', 'DRPK')), tx(160, 206, 30, 800, '#1B2250', L('Kerja DRPK', 'workspace')),
+    orang(664, 102, 1.25, '#5678D5'), tx(664, 158, 25, 800, '#1B2250', L('Ruang', 'DPAI')), tx(664, 188, 25, 800, '#1B2250', L('Kerja', 'work-')), tx(664, 218, 25, 800, '#1B2250', L('DPAI', 'space')),
+    orang(213, 516, 1.4, '#5B4FA0'), tx(213, 572, 27, 800, '#2E2A5A', L('Ruang Kerja', 'DPIK and LMSt')), tx(213, 604, 27, 800, '#2E2A5A', L('DPIK dan LMSt', 'workspace')),
+    jas(562, 516, 1.25), tx(562, 572, 27, 800, '#1B2250', L('Ruang', 'Leadership')), tx(562, 604, 27, 800, '#1B2250', L('Pimpinan', 'offices')),
+    mk('rect', { x: 12, y: 284, width: 162, height: 198, rx: 22, fill: '#FFFFFF', stroke: '#DCE5FB', 'stroke-width': 2, filter: 'url(#dn-bay)' }),
+    gx('translate(5 22)', [mk('path', { d: 'M76 290v26a8 8 0 0 0 16 0v-26M84 290v58M106 290c-9 0-12 12-12 22s5 12 8 12v24h6V290z', fill: 'none', stroke: '#304B9B', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })]),
+    tx(93, 420, 24, 800, '#1B2250', L('Ruang', 'Dining')), tx(93, 448, 24, 800, '#1B2250', L('Makan', 'room')),
+    mk('rect', { x: 247, y: 333, width: 426, height: 111, rx: 26, fill: '#FFFFFF', stroke: '#DCE5FB', 'stroke-width': 2, filter: 'url(#dn-bay)' }),
+    mk('line', { x1: 389, y1: 350, x2: 389, y2: 426, stroke: '#DCE5FB', 'stroke-width': 2 }), mk('line', { x1: 531, y1: 350, x2: 531, y2: 426, stroke: '#DCE5FB', 'stroke-width': 2 }));
   // Pantry (kiri)
-  s.append(mk('path', { d: 'M262 318h50v20a25 25 0 0 1-50 0z', fill: '#5678D5' }), mk('path', { d: 'M312 324h6a9 9 0 0 1 0 18h-8', fill: 'none', stroke: '#5678D5', 'stroke-width': 5 }), mk('rect', { x: 254, y: 366, width: 66, height: 6, rx: 3, fill: '#304B9B' }),
-    mk('path', { d: 'M276 296c-4 5 4 8 0 14M288 294c-4 5 4 8 0 14M300 296c-4 5 4 8 0 14', fill: 'none', stroke: '#91ACF0', 'stroke-width': 3, 'stroke-linecap': 'round' }), tx(290, 402, 22, 700, '#1B2250', 'Pantry'));
+  s.append(gx('translate(88 115) scale(.8)', [mk('path', { d: 'M262 318h50v20a25 25 0 0 1-50 0z', fill: '#5678D5' }), mk('path', { d: 'M312 324h6a9 9 0 0 1 0 18h-8', fill: 'none', stroke: '#5678D5', 'stroke-width': 5 }), mk('rect', { x: 254, y: 366, width: 66, height: 6, rx: 3, fill: '#304B9B' }),
+    mk('path', { d: 'M276 296c-4 5 4 8 0 14M288 294c-4 5 4 8 0 14M300 296c-4 5 4 8 0 14', fill: 'none', stroke: '#91ACF0', 'stroke-width': 3, 'stroke-linecap': 'round' }), tx(290, 402, 24, 700, '#1B2250', 'Pantry')]));
   // Toilet (tengah)
-  s.append(mk('circle', { cx: 460, cy: 300, r: 8, fill: '#304B9B' }), mk('rect', { x: 450, y: 312, width: 20, height: 52, rx: 7, fill: '#304B9B' }),
-    mk('circle', { cx: 500, cy: 300, r: 8, fill: '#5678D5' }), mk('path', { d: 'M500 310l-15 40h30z', fill: '#5678D5' }), mk('rect', { x: 493, y: 346, width: 14, height: 18, rx: 4, fill: '#5678D5' }), tx(480, 402, 22, 700, '#1B2250', 'Toilet'));
+  s.append(gx('translate(76 115) scale(.8)', [mk('circle', { cx: 460, cy: 300, r: 8, fill: '#304B9B' }), mk('rect', { x: 450, y: 312, width: 20, height: 52, rx: 7, fill: '#304B9B' }),
+    mk('circle', { cx: 500, cy: 300, r: 8, fill: '#5678D5' }), mk('path', { d: 'M500 310l-15 40h30z', fill: '#5678D5' }), mk('rect', { x: 493, y: 346, width: 14, height: 18, rx: 4, fill: '#5678D5' }), tx(480, 402, 24, 700, '#1B2250', 'Toilet')]));
   // Lift (kanan)
-  s.append(mk('rect', { x: 642, y: 296, width: 64, height: 66, rx: 12, fill: '#5678D5' }), mk('rect', { x: 662, y: 288, width: 24, height: 6, rx: 3, fill: '#304B9B' }),
-    mk('path', { d: 'M662 344v-30m-9 9 9-9 9 9M686 314v30m-9-9 9 9 9-9', fill: 'none', stroke: '#FFFFFF', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), tx(674, 402, 22, 700, '#1B2250', 'Lift'));
+  s.append(gx('translate(63 115) scale(.8)', [mk('rect', { x: 642, y: 296, width: 64, height: 66, rx: 12, fill: '#5678D5' }), mk('rect', { x: 662, y: 288, width: 24, height: 6, rx: 3, fill: '#304B9B' }),
+    mk('path', { d: 'M662 344v-30m-9 9 9-9 9 9M686 314v30m-9-9 9 9 9-9', fill: 'none', stroke: '#FFFFFF', 'stroke-width': 4.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }), tx(674, 402, 24, 700, '#1B2250', 'Lift')]));
   s.append(mk('line', { x1: 60, y1: 690, x2: 270, y2: 690, stroke: '#91ACF0', 'stroke-width': 3 }), mk('line', { x1: 730, y1: 690, x2: 940, y2: 690, stroke: '#91ACF0', 'stroke-width': 3 }),
     tx(500, 698, 22, 800, '#56617E', 'JALAN GATOT SUBROTO', { 'letter-spacing': 5 }));
   RUANG41.forEach(n => {
@@ -620,7 +623,7 @@ function denah41(pilih, onPick) {
     const tw = on ? '#FFFFFF' : '#1B2250', ts = on ? '#EEF2FD' : '#3A4766', ic = on ? '#FFFFFF' : '#5678D5';
     g.append(mk('rect', { x, y, width: w, height: h, rx: 16, fill: on ? 'url(#dn-pilih)' : '#F7F9FF', stroke: on ? '#304B9B' : '#91ACF0', 'stroke-width': on ? 4 : 2.5, filter: 'url(#dn-bay)' }));
     if (tegak) g.append(orang(x + w / 2, y + 36, 1, ic), tx(x + w / 2, y + 84, 28, 800, tw, kode), tx(x + w / 2, y + 114, 21, 600, ts, '(' + KAP41[n] + L(' org)', ' ppl)')));
-    else { const lb = w > 180, cx = x + (lb ? 44 : 28); g.append(orang(cx, y + h / 2 + 4, lb ? 1 : 0.72, ic), tx(cx + (lb ? 40 : 24), y + h / 2 - 3, lb ? 26 : 24, 800, tw, kode, { 'text-anchor': 'start' }), tx(cx + (lb ? 40 : 24), y + h / 2 + 21, lb ? 19 : 17, 600, ts, '(' + KAP41[n] + L(' org)', ' ppl)'), { 'text-anchor': 'start' })); }
+    else { const lb = w > 180, cx = w > 250 ? x + w / 2 - 62 : x + (lb ? 44 : 28); g.append(orang(cx, y + h / 2 + 4, lb ? 1 : 0.72, ic), tx(cx + (lb ? 40 : 24), y + h / 2 - 3, lb ? 26 : 24, 800, tw, kode, { 'text-anchor': 'start' }), tx(cx + (lb ? 40 : 24), y + h / 2 + 21, lb ? 19 : 17, 600, ts, '(' + KAP41[n] + L(' org)', ' ppl)'), { 'text-anchor': 'start' })); }
     if (onPick) { g.append(mk('title', {}, n)); g.addEventListener('click', () => onPick(n)); }
     s.append(g);
   });

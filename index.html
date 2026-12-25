@@ -349,7 +349,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#A6BCEF"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.10';
+const VERSI = '3.9.11';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -505,7 +505,11 @@ window.addEventListener('popstate', e => {
   if (st && st.screen && S.nama && st.screen !== 'login') { S.screenPrev = S.screen; S.screen = st.screen; S.p = st.p || {}; render(); }
 });
 function saveSess() { LS.set('lmst3_sess', { nama: S.nama, token: S.token, me: S.me, boot: S.boot }); }
-function logout(expired) {
+function logout(expired, sudahTanya) {
+  if (!expired && !sudahTanya && qrAmbil()) return openSheet(close => [el('h2', { class: 'h2' }, L('Hapus juga QR Akses Gedung dari HP ini?', 'Also delete the building access QR from this phone?')),
+    el('p', { class: 'hint', style: 'margin:0' }, L('Sarankan hapus kalau HP ini bukan milikmu, atau kamu mutasi keluar atau berhenti.', 'We suggest deleting it if this is not your phone, or you are moving out or leaving.')),
+    el('button', { class: 'btn', onclick: () => { qrHapus(); close(); logout(false, true); } }, L('Hapus QR lalu keluar', 'Delete QR and sign out')),
+    el('button', { class: 'btn ghost', onclick: () => { close(); logout(false, true); } }, L('Simpan QR, tetap keluar', 'Keep QR and sign out'))]);
   if (S.token && !expired) { const b = { action: 'keluar' }; api(b).catch(() => {}); }
   S.nama = ''; S.token = ''; S.me = null; S.boot = null; S.mine = null; S.tim = null; S.pinKabag = '';
   LS.del('lmst3_sess'); try { localStorage.removeItem('lmst_foto'); } catch (e) {}
@@ -1128,6 +1132,7 @@ function berandaScreen() {
   return shell([
     el('div', { class: 'hero', style: 'flex-direction:row;align-items:center;gap:12px' }, el('div', { class: 'stack grow', style: 'gap:4px' }, el('span', { style: 'font-size:12.5px;opacity:.9' }, greet() + ' ☀️'), el('span', { class: 'fr', style: 'font-size:24px;line-height:1.15' }, L('Halo, ', 'Hi, ') + short(S.me.nama) + ' 👋'),
       el('span', { style: 'font-size:15px;font-weight:700' }, L('Hi, kamu butuh bantuan? 👋', 'Hi, need a hand? 👋')), el('span', { style: 'font-size:12.5px;opacity:.9' }, '🏢 ' + L('Pilih dulu ya untuk satker mana.', 'First, pick which unit it is for.'))), ikonImg('buat', 72)),
+    el('button', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:12px 14px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)', onclick: () => qrAmbil() ? qrLayarPenuh() : go('qrgedung') }, ic('akses', 'none', 'sm'), el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:14.5px' }, L('QR Akses Gedung', 'Building access QR')), el('span', { class: 'hint', style: 'font-size:12.5px' }, qrAmbil() ? L('Ketuk untuk tampilkan di gate', 'Tap to show at the gate') : L('Simpan QR gedungmu di HP ini', 'Save your building QR on this phone'))), lic('chev')),
     ciList.map(t => { const b = el('button', { class: 'btn sm', style: 'flex:none', onclick: () => ciKirim(t, b) }, L('Check-in', 'Check in'));
       return el('div', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:14px;background:#DCE7FA;border-color:#C9D7F5' }, ikonImg('loc', 30),
         el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Waktunya check-in · ', 'Time to check in · ') + t.data.ruang),
@@ -1836,10 +1841,76 @@ function sayaScreen() {
       m.tim ? row('info', '#F0F4FF', L('Kelola Info LMSt ARK', 'Manage LMSt ARK info'), L('WFH, libur, pengumuman', 'WFH, holidays, announcements'), () => go('kelolainfo')) : null,
       m.tim ? row('tent', '#E4E9FB', L('Kelola Kabar & Event', 'Manage News & Events'), L('Kalender event, penghargaan, promosi', 'Event calendar, awards, promotions'), () => go('kelolaark')) : null,
       m.kabag ? row('lock', '#E8EEFC', L('Reset kode akses pegawai', 'Reset employee codes'), L('Khusus Kepala Bagian', 'Head of Subdivision only'), () => withKabag(() => go('resetkode'))) : null,
+      row('akses', '#E8EEFC', L('QR Akses Gedung', 'Building access QR'), L('Untuk masuk gate Wisma Mulia 1, tersimpan di HP ini saja', 'For the Wisma Mulia 1 gates, stored on this phone only'), () => go('qrgedung')),
       row('shield', '#DCE7FA', L('Privasi & keamanan', 'Privacy & security'), L('Data apa yang disimpan dan siapa yang melihat', 'What is stored and who can see it'), () => go('privasi')),
       row('bulb', '#F0F4FF', L('Pertanyaan umum (FAQ)', 'FAQ'), L('Lupa kode, ganti HP, kode undangan, dan lainnya', 'Forgotten code, new phone, invitation code and more'), () => go('faq')),
       row('ban', '#E8EEFC', L('Keluar', 'Sign out'), L('Perangkat ini lupa namamu', 'This device forgets you'), () => logout())),
     el('div', { class: 'stack', style: 'gap:2px;align-items:center;margin-top:4px' }, el('span', { class: 'small' }, 'Layanan Pegawai LMSt ARK · v' + VERSI), el('span', { class: 'small', style: 'font-weight:800;color:var(--pri-d)' }, L('Dari LMSt ARK, untuk ARK Squad 💙', 'From LMSt ARK, for the ARK Squad 💙')))
+  ], 'saya');
+}
+
+/* ============ QR AKSES GEDUNG  ============
+   QR dari pengelola gedung disimpan hanya di HP ini (localStorage). Tidak pernah dikirim ke server atau Sheet. */
+const QRG_KEY = 'lmst_qrgedung';
+const qrAmbil = () => { try { return localStorage.getItem(QRG_KEY) || ''; } catch (e) { return ''; } };
+const qrSimpan = d => { try { localStorage.setItem(QRG_KEY, d); return true; } catch (e) { toast(L('Foto terlalu besar untuk disimpan', 'Photo too large to save'), true); return false; } };
+const qrHapus = () => { try { localStorage.removeItem(QRG_KEY); } catch (e) {} };
+const qrJaminan = () => el('div', { class: 'note blue', role: 'note', style: 'align-items:flex-start' }, '🔒', el('span', { class: 'grow', style: 'line-height:1.45' },
+  el('b', {}, L('QR ini hanya tersimpan di HP-mu. ', 'This QR stays on your phone only. ')),
+  L('Halloo tidak mengirimnya ke server atau ke Google Sheet, dan tim LMSt ARK tidak bisa melihat atau menyimpannya.', 'Halloo never sends it to a server or Google Sheet, and the LMSt ARK team cannot see or keep it.')));
+function qrPilihFoto(sesudah) {
+  const inp = el('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      if (qrSimpan(c.toDataURL('image/png'))) { toast(L('QR tersimpan di HP ini', 'QR saved on this phone')); sesudah && sesudah(); }
+    };
+    img.onerror = () => toast(L('Foto tidak bisa dibaca', 'Cannot read photo'), true);
+    img.src = url;
+  } });
+  document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000);
+}
+function qrLayarPenuh() {
+  const d = qrAmbil(); if (!d) return go('qrgedung');
+  let kunci = null; try { navigator.wakeLock && navigator.wakeLock.request('screen').then(k => { kunci = k; }).catch(() => {}); } catch (e) {}
+  const tutup = () => { try { kunci && kunci.release(); } catch (e) {} ov.remove(); };
+  const ov = el('div', { role: 'dialog', 'aria-label': L('QR Akses Gedung', 'Building access QR'), onclick: tutup, style: 'position:fixed;inset:0;z-index:60;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px' },
+    el('b', { style: 'font-size:18px;color:#1B2250' }, L('QR Akses Gedung', 'Building access QR')),
+    el('img', { src: d, alt: L('QR akses gedung', 'Building access QR'), style: 'width:min(86vw,420px);height:auto;image-rendering:pixelated;border-radius:12px' }),
+    el('span', { style: 'font-size:13.5px;color:#3A4766;text-align:center;line-height:1.45' }, L('Arahkan ke pemindai di gate. Naikkan kecerahan layar kalau QR susah terbaca.', 'Hold it to the gate scanner. Turn up the screen brightness if it does not scan.')),
+    el('button', { class: 'btn line', style: 'min-width:160px' }, L('Tutup', 'Close')));
+  document.body.append(ov);
+}
+function qrGedungScreen() {
+  const d = qrAmbil();
+  const kosong = [
+    el('div', { class: 'card', style: 'align-items:center;text-align:center;gap:10px;padding:22px 16px' }, ic('akses', 'none', 'lg'),
+      el('b', { style: 'font-size:16px' }, L('Belum ada QR tersimpan', 'No QR saved yet')),
+      el('span', { class: 'hint', style: 'font-size:13px' }, L('Pilih foto QR dari pengelola gedung yang ada di galerimu.', 'Pick the building manager’s QR photo from your gallery.')),
+      el('button', { class: 'btn', style: 'width:100%', onclick: () => qrPilihFoto(render) }, L('Pilih foto QR dari galeri', 'Choose QR photo from gallery')),),
+    qrJaminan()];
+  const ada = [
+    el('button', { class: 'card', style: 'align-items:center;gap:10px;padding:18px;cursor:pointer;font-family:inherit', onclick: qrLayarPenuh },
+      el('img', { src: d, alt: L('QR akses gedung', 'Building access QR'), style: 'width:min(70vw,260px);height:auto;image-rendering:pixelated;border-radius:10px;background:#fff;padding:8px' }),
+      el('span', { class: 'hint', style: 'font-size:12.5px' }, L('Ketuk QR untuk menampilkannya satu layar penuh', 'Tap the QR to show it full screen'))),
+    el('button', { class: 'btn', onclick: qrLayarPenuh }, L('Tampilkan untuk dipindai', 'Show for scanning')),
+    qrJaminan(),
+    el('div', { class: 'note', style: 'align-items:flex-start;background:rgba(86,120,213,.06);color:var(--ink)' }, '💡', el('span', { class: 'grow', style: 'line-height:1.45' },
+      L('Simpan juga fotonya di galeri sebagai cadangan, sesuai permintaan pengelola gedung. Kalau Halloo dihapus dari layar utama atau data browser dibersihkan, QR di Halloo ikut terhapus.', 'Keep the photo in your gallery too, as the building manager asks. If Halloo is removed from the home screen or browser data is cleared, the QR in Halloo is deleted too.'))),
+    el('div', { class: 'row', style: 'gap:8px' },
+      el('button', { class: 'btn line', style: 'flex:1', onclick: () => qrPilihFoto(render) }, L('Ganti foto QR', 'Replace QR photo')),
+      el('button', { class: 'btn line', style: 'flex:1', onclick: () => openSheet(close => [el('h2', { class: 'h2' }, L('Hapus QR dari HP ini?', 'Delete the QR from this phone?')),
+        el('p', { class: 'hint', style: 'margin:0' }, L('Foto di galerimu tidak ikut terhapus.', 'The photo in your gallery is not deleted.')),
+        el('button', { class: 'btn', onclick: () => { qrHapus(); close(); render(); toast(L('QR dihapus dari HP ini', 'QR deleted from this phone')); } }, L('Hapus QR', 'Delete QR')),
+        el('button', { class: 'btn ghost', onclick: close }, L('Batal', 'Cancel'))]) }, L('Hapus dari HP ini', 'Delete from this phone')))];
+  return shell([
+    el('div', { class: 'top' }, backBtn()),
+    el('h1', { class: 'h1', style: 'font-size:24px' }, L('QR Akses Gedung', 'Building access QR') + ' 🔑'),
+    el('p', { class: 'hint', style: 'margin:-6px 0 0;font-size:13.5px' }, L('QR pribadi dari pengelola Wisma Mulia 1 untuk masuk gate.', 'Your personal QR from the Wisma Mulia 1 manager for the gates.')),
+    ...(d ? ada : kosong)
   ], 'saya');
 }
 
@@ -3157,7 +3228,7 @@ function rekanCard(t) {
 
 /* ============ RENDER ============ */
 const SCREENS = {
-  undangan: undanganScreen, login: loginScreen, buatkode: buatKodeScreen, beranda: berandaScreen, layanan: layananScreen, form: formScreen, sukses: suksesScreen,
+  undangan: undanganScreen, login: loginScreen, buatkode: buatKodeScreen, beranda: berandaScreen, qrgedung: qrGedungScreen, layanan: layananScreen, form: formScreen, sukses: suksesScreen,
   mine: mineScreen, mdetail: mdetailScreen, ark: infoArkScreen, saran: saranScreen, jadwal: jadwalScreen, cariruang: cariRuangScreen, konsulsat: konsulSatScreen, sarantim: saranTimScreen, struktur: strukturScreen, itkat: itKatScreen, ittopik: itTopikScreen, saya: sayaScreen, privasi: privasiScreen, faq: faqScreen,
   papan: papanScreen, jadwalruang: jadwalRuangScreen, daftar: daftarScreen, tdetail: tdetailScreen, oper: operScreen, dispo: dispoScreen, kelolainfo: kelolaInfoScreen, resetkode: resetKodeScreen, rekap: rekapScreen, kalender: kalenderScreen, izin: izinScreen, kelolaark: kelolaArkScreen
 };

@@ -351,7 +351,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#A6BCEF"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.13';
+const VERSI = '3.9.14';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -2879,6 +2879,7 @@ function kabarKomentar(k, refill) {
       el('div', { class: 'field' }, el('span', { class: 'lbl' }, L('Komentarmu', 'Your comment')), ta), kirim];
   });
 }
+const KABAR_KIRIM = new Set();
 function kabarCard(k, refill, preview) {
   const st = kst(k.jenis), t = kabarTeks(k);
   const self = !!k.nama && k.nama === S.me.nama;
@@ -2891,7 +2892,14 @@ function kabarCard(k, refill, preview) {
     onclick: () => {
       if (self) { openSheet(close => [el('h2', { class: 'h2' }, L('Yang menyukai kabarmu', 'People who liked your news')), (k.dari || []).length ? el('div', { class: 'stack', style: 'gap:6px' }, k.dari.map(n => el('span', { style: 'font-size:14px;font-weight:700' }, n))) : el('span', { class: 'hint' }, L('Belum ada. Nanti muncul di sini.', 'Nobody yet. They will show here.')), el('button', { class: 'btn ghost', onclick: close }, L('Tutup', 'Close'))]); return; }
       if (k.sudah && !baru) return;
-      busy(hati, async () => { S.feed = await api({ action: k.sudah ? 'kabar_batal' : 'kabar_ucap', id: k.id }); refill(); });
+      if (KABAR_KIRIM.has(k.id)) return;
+      // v3.9.14: hati dan jumlah langsung berubah, server diberi tahu di belakang layar
+      const lama = { sudah: k.sudah, n: k.n || 0 };
+      k.sudah = !lama.sudah; k.n = Math.max(0, lama.n + (k.sudah ? 1 : -1)); KABAR_KIRIM.add(k.id); refill();
+      api({ action: lama.sudah ? 'kabar_batal' : 'kabar_ucap', id: k.id })
+        .then(r => { if (r && Array.isArray(r.kabar)) S.feed = r; })
+        .catch(e => { const x = ((S.feed && S.feed.kabar) || []).find(y => y.id === k.id) || k; x.sudah = lama.sudah; x.n = lama.n; toast(e.message || L('Belum tersimpan, coba lagi ya', 'Not saved yet, please try again'), true); })
+        .finally(() => { KABAR_KIRIM.delete(k.id); refill(); });
     } }, ikonKecil('halloo-sapa-hati', suka), (k.n || 0) + L(' suka', ' likes'));
   const komBtn = preview || !baru ? null : el('button', { type: 'button', onclick: () => kabarKomentar(k, refill), style: 'display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 2px;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:var(--muted2);min-height:40px' }, ikonKecil('halloo-kecil-percakapan', true), kom.length + L(' komentar', kom.length === 1 ? ' comment' : ' comments'));
   return el('div', { style: `width:${preview ? '100%' : 'var(--kw,100%)'};box-sizing:border-box;border-radius:20px;padding:14px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;flex:none` },

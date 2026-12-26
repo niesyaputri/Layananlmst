@@ -276,6 +276,8 @@ a,.link{color:#2747E8}
 .nav button:not(.on) .pillic .mi{opacity:1;filter:none}
 .nav .badge{background:#2747E8}
 .bar>i{background:linear-gradient(90deg,#91ACF0,#5678D5 50%,#304B9B)!important}
+.bar.komp>i{background:linear-gradient(90deg,var(--c1),var(--c2))!important}
+.bar.komp>i+i{box-shadow:inset 2px 0 0 #fff}
 
 .mi{position:relative;display:inline-flex;flex-shrink:0}.mi img{width:100%;height:100%;object-fit:contain;display:block}.mi.ei{width:1.25em;height:1.25em;vertical-align:-.25em;margin:0 .05em}
 </style>
@@ -349,7 +351,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#A6BCEF"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.12';
+const VERSI = '3.9.13';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -1778,6 +1780,8 @@ function cancelSheet(t) {
 
 /* ============ TENTANG ARK ============ */
 const LV_COL = { L6: '#24457F', L5: '#5678D5', L4: '#6A93D6', L3: '#8FB0E3', L2: '#B9CFF0', L1: '#DCE7F8' };
+// v3.9.13: gradasi halus dalam satu warna untuk tiap potongan bar komposisi
+function lvTerang(h) { const n = parseInt(h.slice(1), 16), m = c => Math.round(c + (255 - c) * 0.22); return 'rgb(' + m(n >> 16) + ',' + m((n >> 8) & 255) + ',' + m(n & 255) + ')'; }
 const ORG_NAME = { DPAI: ['Departemen Pengawasan Audit Internal', 'Internal Audit Department'], DRPK: ['Departemen Manajemen Risiko dan Pengendalian Kualitas', 'Risk Management & Quality Assurance Dept.'], DPIK: ['Departemen Penegakan Integritas dan Audit Khusus', 'Integrity Enforcement & Special Audit Dept.'], 'LMSt ARK': ['Layanan Manajemen Strategis ARK', 'Strategic Management Services ARK'] };
 function strukturScreen() {
   const org = (S.boot && S.boot.org) || [];
@@ -1798,7 +1802,7 @@ function strukturScreen() {
       el('div', { class: 'grid3', style: 'gap:8px' }, three.map(x => el('button', { onclick: () => go('struktur', { s: x.satker }, true), style: `border:0;cursor:pointer;background:${SATKER[x.satker][1]};border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--ink)` },
         svg(SATKER[x.satker][0], 28), el('span', { class: 'fr', style: 'font-size:18px' }, x.satker), el('b', { style: 'font-size:12.5px' }, x.jumlah + L(' pegawai', ' staff')), el('span', { class: 'hint', style: 'font-size:11.5px;line-height:1.3' }, x.kepala)))),
       el('div', { class: 'stack', style: 'border-top:1px solid var(--line);padding-top:12px' }, el('b', { style: 'font-size:14px' }, L('Komposisi per level', 'Composition by level')),
-        el('div', { class: 'bar', role: 'img', 'aria-label': comp.map(c => c[0] + ' ' + c[1]).join(', ') }, comp.map(([l, n]) => el('i', { style: `width:${total ? n / total * 100 : 0}%;background:${LV_COL[l]}` }))),
+        el('div', { class: 'bar komp', role: 'img', 'aria-label': comp.map(c => c[0] + ' ' + c[1]).join(', ') }, comp.map(([l, n]) => el('i', { style: `width:${total ? n / total * 100 : 0}%;--c1:${lvTerang(LV_COL[l])};--c2:${LV_COL[l]}` }))),
         el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px 14px' }, comp.map(([l, n]) => el('span', { class: 'row hint', style: 'gap:5px;font-size:12.5px' }, el('span', { style: `width:12px;height:12px;border-radius:9px;background:${LV_COL[l]};border:1px solid var(--line)` }), l + ' · ' + n))))),
     el('span', { class: 'lbl' }, L('Lihat per satker', 'View by unit')),
     el('div', { class: 'tabs', role: 'group' }, ['DPAI', 'DRPK', 'DPIK', 'LMSt ARK'].map(s => el('button', { class: 'tab' + (sel === s ? ' on' : ''), 'aria-pressed': sel === s ? 'true' : 'false', onclick: () => go('struktur', { s }, true) }, s))),

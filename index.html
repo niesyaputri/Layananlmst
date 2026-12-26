@@ -349,7 +349,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#A6BCEF"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.11';
+const VERSI = '3.9.12';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -419,6 +419,7 @@ function ikonImg(name, size) { const s = size || 30; return el('span', { class: 
 const emo = name => IKON[name] ? ikonImg(name, 30) : el('span', { class: 'emo', 'aria-hidden': 'true' }, EMO[name] || '💬');
 function ic(name, bg, cls) { if (IKON[name]) return el('span', { class: 'ic ' + (cls || ''), style: 'background:none;box-shadow:none' }, ikonImg(name, cls === 'lg' ? 52 : cls === 'sm' ? 36 : 44)); return el('span', { class: 'ic ' + (cls || ''), style: 'background:' + (bg || 'var(--pri-l)') }, EMO[name] ? emo(name) : svg(name)); }
 const LINE_IC = {
+  cari: '<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   back: '<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
   wa: '<path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5z" fill="#fff"/><path d="M8.6 7.6c.3-.6.6-.6.9-.6h.6c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.6 1 1.4 1.8 2.5 2.4.3.2.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.4.4 0 .5-.2 1.4-1 1.8-.7.4-1.6.5-3.2-.1-2.1-.8-3.6-2.5-4.3-3.6-.6-.9-.9-2-.5-3.1z" fill="#25A35A"/>',
   x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
@@ -1131,7 +1132,7 @@ function berandaScreen() {
   (S.mine || []).forEach(t => { if (t.kode && FORMS[t.kode] && !recent.some(x => x.kode === t.kode) && recent.length < 2) recent.push(t); });
   return shell([
     el('div', { class: 'hero', style: 'flex-direction:row;align-items:center;gap:12px' }, el('div', { class: 'stack grow', style: 'gap:4px' }, el('span', { style: 'font-size:12.5px;opacity:.9' }, greet() + ' ☀️'), el('span', { class: 'fr', style: 'font-size:24px;line-height:1.15' }, L('Halo, ', 'Hi, ') + short(S.me.nama) + ' 👋'),
-      el('span', { style: 'font-size:15px;font-weight:700' }, L('Hi, kamu butuh bantuan? 👋', 'Hi, need a hand? 👋')), el('span', { style: 'font-size:12.5px;opacity:.9' }, '🏢 ' + L('Pilih dulu ya untuk satker mana.', 'First, pick which unit it is for.'))), ikonImg('buat', 72)),
+      el('span', { style: 'font-size:15px;font-weight:700' }, L('Hi, kamu butuh bantuan?', 'Hi, need a hand?')), el('span', { style: 'font-size:12.5px;opacity:.9' }, '🏢 ' + L('Pilih dulu ya untuk satker mana.', 'First, pick which unit it is for.'))), ikonImg('buat', 72)),
     el('button', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:12px 14px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)', onclick: () => qrAmbil() ? qrLayarPenuh() : go('qrgedung') }, ic('akses', 'none', 'sm'), el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:14.5px' }, L('QR Akses Gedung', 'Building access QR')), el('span', { class: 'hint', style: 'font-size:12.5px' }, qrAmbil() ? L('Ketuk untuk tampilkan di gate', 'Tap to show at the gate') : L('Simpan QR gedungmu di HP ini', 'Save your building QR on this phone'))), lic('chev')),
     ciList.map(t => { const b = el('button', { class: 'btn sm', style: 'flex:none', onclick: () => ciKirim(t, b) }, L('Check-in', 'Check in'));
       return el('div', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:14px;background:#DCE7FA;border-color:#C9D7F5' }, ikonImg('loc', 30),
@@ -1994,15 +1995,35 @@ const isLinkOnly = r => r.link && !r.telp && !r.alamat && !r.nilai && !r.wa && !
 const telHref = t => 'tel:' + String(t).replace(/[^\d+]/g, '');
 const mapsHref = a => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a);
 
+function judulTanpaTanggal(i) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(i.acaraMulai || ''); if (!m) return i.judul;
+  const nama = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][+m[2] - 1];
+  const t = i.judul.replace(new RegExp('\\s*,?\\s*' + (+m[3]) + '\\s+(' + nama + '|' + BULAN.id[+m[2] - 1] + ')\\.?(\\s+' + m[1] + ')?\\s*$', 'i'), '').trim();
+  return t || i.judul;
+}
 function infoCarousel(info) {
-  return el('div', { class: 'carousel' }, info.map((i, n) => { const st = infoSt(i.jenis), dark = n === 0; return el('div', { style: `width:${info.length > 1 ? 272 : 330}px;box-sizing:border-box;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:7px;flex:none;` + (dark ? 'background:linear-gradient(135deg,#91ACF0 0%,#5678D5 50%,#304B9B 100%);color:#fff' : 'background:#fff;border:1px solid var(--line)') },
-    el('div', { class: 'row', style: 'gap:10px' }, el('span', { style: `width:40px;height:40px;border-radius:13px;background:${dark ? 'rgba(255,255,255,.95)' : st[1]};display:flex;align-items:center;justify-content:center;font-size:21px;flex:none`, 'aria-hidden': 'true' }, IKON[st[0]] ? ikonImg(st[0], 30) : EMO[st[0]]),
-      el('span', { style: 'font-size:11.5px;font-weight:800;opacity:.9;flex:1' }, L(i.jenis, INFO_EN[i.jenis] || i.jenis).toUpperCase() + ' · ' + fmtD(i.acaraMulai || i.mulai)),
-      el('button', { 'aria-label': L('Bagikan ke WhatsApp', 'Share to WhatsApp'), onclick: () => waOpen(infoWA(i)), style: 'width:40px;height:40px;border-radius:12px;border:0;background:#25A35A;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none' }, lic('wa', 18))),
-    el('span', { class: 'fr', style: 'font-size:16px;line-height:1.25' }, i.judul),
-    i.isi ? el('span', { style: 'font-size:12.5px;line-height:1.4;opacity:.92;white-space:pre-line' }, i.isi) : null,
-    infoExtras(i, dark),
-    lampiranLinks(i.lampiran, dark)); }));
+  const lebar = info.length > 1 ? 'calc(100% - 26px)' : '100%';
+  return el('div', { class: 'carousel' }, info.map((i, n) => { const st = infoSt(i.jenis), dark = n === 0, w = infoWaktu(i);
+    const pill = dark ? 'background:rgba(255,255,255,.2);color:#fff' : 'background:var(--pri-l);color:var(--pri-d)';
+    const tgl = w ? w.tgl + (w.jam ? ' · ' + w.jam : '') : fmtD(i.acaraMulai || i.mulai, true);
+    const ekstra = el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' },
+      i.dress ? el('span', { style: pill + ';font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px' }, '👔 ' + i.dress) : null,
+      i.link ? el('a', { href: i.link, target: '_blank', rel: 'noopener', style: pill + ';font-size:12px;font-weight:800;border-radius:99px;padding:6px 12px;text-decoration:none' }, '🔗 ' + L('Buka link', 'Open link')) : null);
+    return el('div', { style: `width:${lebar};box-sizing:border-box;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;flex:none;` + (dark ? 'background:linear-gradient(135deg,#91ACF0 0%,#5678D5 50%,#304B9B 100%);color:#fff' : 'background:#fff;border:1px solid var(--line);color:var(--ink)') },
+      el('div', { class: 'row', style: 'gap:12px;align-items:flex-start' },
+        el('span', { style: `width:48px;height:48px;border-radius:15px;background:${dark ? 'rgba(255,255,255,.95)' : st[1]};display:flex;align-items:center;justify-content:center;font-size:24px;flex:none`, 'aria-hidden': 'true' }, IKON[st[0]] ? ikonImg(st[0], 34) : EMO[st[0]]),
+        el('div', { class: 'grow stack', style: 'gap:4px;min-width:0' },
+          el('div', { class: 'row', style: 'gap:8px;align-items:center;flex-wrap:wrap' },
+            el('span', { style: pill + ';font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 10px' }, L(i.jenis, INFO_EN[i.jenis] || i.jenis)),
+            el('span', { style: 'font-size:12.5px;font-weight:700;opacity:.92' }, '🗓️ ' + tgl)),
+          el('span', { class: 'fr', style: 'font-size:16px;line-height:1.25' }, judulTanpaTanggal(i)))),
+      i.isi ? el('span', { style: 'font-size:12.5px;line-height:1.4;opacity:.92;white-space:pre-line' }, i.isi) : null,
+      (i.dress || i.link) ? ekstra : null,
+      lampiranLinks(i.lampiran, dark),
+      el('div', { class: 'row', style: 'gap:10px;margin-top:auto;padding-top:6px;align-items:center' },
+        w ? el('button', { type: 'button', onclick: () => infoIcs(i), style: 'flex:1;min-height:40px;border-radius:99px;border:' + (dark ? '0' : '1px solid #C9D7F5') + ';background:' + (dark ? '#fff' : 'var(--pri-l)') + ';color:' + (dark ? 'var(--ink)' : 'var(--pri-d)') + ';cursor:pointer;font:inherit;font-size:13px;font-weight:800' }, '📲 ' + L('Simpan ke kalender', 'Add to calendar')) : el('span', { class: 'grow' }),
+        w ? el('span', { 'aria-hidden': 'true', style: 'width:1px;height:26px;background:' + (dark ? 'rgba(255,255,255,.35)' : 'var(--line)') }) : null,
+        waMini(() => waOpen(infoWA(i)), null, 40))); }));
 }
 
 function telList(t) {
@@ -2046,7 +2067,7 @@ function infoArkScreen() {
   const main = el('div', { class: 'stack', style: 'gap:14px' });
   const feedBox = el('div', { class: 'stack', style: 'gap:14px' });
   feedSections(feedBox);
-  const search = el('input', { class: 'in', type: 'search', value: S.p.q || '', placeholder: L('Cari info, misalnya "rumah sakit" atau "cuti"', 'Search, e.g. "hospital" or "leave"'), 'aria-label': L('Cari info', 'Search info'),
+  const search = el('input', { class: 'in', type: 'search', value: S.p.q || '', placeholder: L('Cari informasi', 'Search information'), style: 'padding-left:44px', 'aria-label': L('Cari info', 'Search info'),
     oninput: () => { S.p.q = search.value; fill(); } });
   const fill = () => {
     const q = (S.p.q || '').toLowerCase().trim();
@@ -2076,8 +2097,8 @@ function infoArkScreen() {
       el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Struktur Deputi Komisioner ARK', 'ARK Deputy Commissioner structure')), el('span', { class: 'hint', style: 'font-size:12.5px' }, 'Depkom ARK · DPAI · DRPK · DPIK · LMSt ARK')), lic('chev'))));
   fill();
   return shell([
-    el('div', { class: 'between', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'stack', style: 'gap:2px' }, el('h1', { class: 'h1' }, 'Info ARK 📚'), el('span', { class: 'hint', style: 'font-size:13.5px' }, L('Pengumuman dan info penting untuk ARK Squad', 'Announcements and key info for the ARK Squad'))), langToggle()),
-    search, res, main
+    el('div', { class: 'between', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'stack', style: 'gap:2px' }, el('h1', { class: 'h1' }, 'Info ARK 📚'), el('span', { class: 'hint', style: 'font-size:13.5px' }, L('Informasi penting untuk ARK Squad', 'Key info for the ARK Squad'))), langToggle()),
+    el('div', { style: 'position:relative' }, el('span', { 'aria-hidden': 'true', style: 'position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;pointer-events:none;color:var(--muted2)' }, lic('cari', 20)), search), res, main
   ], 'ark');
 }
 
@@ -2816,7 +2837,7 @@ const EV_JENIS = [['Event flagship', 'Flagship event', 'ev_flagship', '#F0F4FF',
 const evJ = j => EV_JENIS.filter(x => x[0] === j)[0] || EV_JENIS[4];
 const fmtBln = s => { const m = /^(\d{4})-(\d{2})/.exec(s || ''); return m ? BULAN[LANG][+m[2] - 1] + ' ' + m[1] : (s || ''); };
 const WA_FOOT = '\n\n_Info ARK · Halloo LMSt_';
-function waMini(fn, label) { return el('button', { class: 'iconbtn', 'aria-label': label || L('Bagikan ke WhatsApp', 'Share to WhatsApp'), style: 'background:#25A35A;border-color:#25A35A;width:44px;height:44px;flex:none', onclick: fn }, lic('wa', 20)); }
+function waMini(fn, label, size) { const z = size || 44; return el('button', { class: 'iconbtn', 'aria-label': label || L('Bagikan ke WhatsApp', 'Share to WhatsApp'), style: 'background:#25A35A;border-color:#25A35A;width:' + z + 'px;height:' + z + 'px;border-radius:50%;flex:none', onclick: fn }, lic('wa', Math.round(z * .45))); }
 async function loadFeed() { const r = await api({ action: 'ark_feed' }); S.feed = r; return r; }
 
 function kabarTeks(k) {
@@ -2839,21 +2860,46 @@ function kabarWA(k) {
   const st = kst(k.jenis), t = kabarTeks(k);
   return '🎉 *' + L('Kabar baik ARK', 'ARK good news') + '*\n\n' + EMO[st[0]] + ' ' + L(st[3], st[4]) + '\n*' + t.nm + '*\n' + t.mn + (t.sub ? '\n' + t.sub : '') + '\n\n' + L('Selamat! 👏', 'Congratulations! 👏') + WA_FOOT;
 }
+function kabarKomentar(k, refill) {
+  const ta = el('textarea', { class: 'in', rows: '3', maxlength: '200', placeholder: L('Tulis komentarmu', 'Write your comment'), style: 'resize:none' });
+  openSheet(close => {
+    const kirim = el('button', { class: 'btn', onclick: () => busy(kirim, async () => {
+      const teks = ta.value.trim();
+      if (!teks) throw new Error(L('Tulis komentarmu dulu', 'Write your comment first'));
+      S.feed = await api({ action: 'kabar_komentar', id: k.id, teks });
+      close(); toast(L('Komentarmu terkirim', 'Comment sent')); refill();
+    }) }, L('Kirim komentar', 'Send comment'));
+    const daftar = (k.komentar || []).slice().reverse();
+    return [el('h2', { class: 'h2' }, L('Komentar', 'Comments') + ' · ' + (k.komentar || []).length),
+      daftar.length ? el('div', { class: 'stack', style: 'gap:10px;max-height:40vh;overflow:auto' }, daftar.map(c => el('div', { class: 'stack', style: 'gap:2px;padding:10px 12px;border-radius:14px;background:var(--pri-l)' }, el('b', { style: 'font-size:13px' }, c.nama), el('span', { style: 'font-size:13px;line-height:1.45' }, c.teks)))) : el('span', { class: 'hint' }, L('Belum ada komentar.', 'No comments yet.')),
+      el('div', { class: 'field' }, el('span', { class: 'lbl' }, L('Komentarmu', 'Your comment')), ta), kirim];
+  });
+}
 function kabarCard(k, refill, preview) {
   const st = kst(k.jenis), t = kabarTeks(k);
   const self = !!k.nama && k.nama === S.me.nama;
-  const b = el('button', { class: 'btn sm', disabled: preview ? true : null, style: `flex:1;min-height:44px;border-radius:99px;background:#fff;color:var(--ink);border:1px solid ${self || k.sudah ? 'transparent' : 'var(--line)'}`, 'aria-pressed': k.sudah ? 'true' : null,
+  const baru = Array.isArray(k.komentar);
+  const kom = (k.komentar || []), akhir = kom[kom.length - 1];
+  const ikonKecil = (f, on) => el('img', { src: 'icons/' + f + '.png', alt: '', 'aria-hidden': 'true', style: 'width:20px;height:20px;object-fit:contain' + (on ? '' : ';filter:grayscale(1);opacity:.45') });
+  const suka = k.sudah || self;
+  const hati = el('button', { type: 'button', disabled: preview ? true : null, 'aria-pressed': k.sudah ? 'true' : 'false', 'aria-label': k.sudah ? L('Batal suka', 'Unlike') : L('Suka', 'Like'),
+    style: 'display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 2px;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:' + (suka ? 'var(--pri-d)' : 'var(--muted2)') + ';min-height:40px',
     onclick: () => {
-      if (self) { openSheet(close => [el('h2', { class: 'h2' }, '🎉 ' + L('Ucapan untukmu', 'Wishes for you')), (k.dari || []).length ? el('div', { class: 'stack', style: 'gap:6px' }, k.dari.map(n => el('span', { style: 'font-size:14.5px;font-weight:700' }, '👏 ' + n))) : el('span', { class: 'hint' }, L('Belum ada ucapan. Nanti muncul di sini.', 'No wishes yet. They will show here.')), el('button', { class: 'btn line', onclick: close }, L('Tutup', 'Close'))]); return; }
-      if (k.sudah) return;
-      busy(b, async () => { S.feed = await api({ action: 'kabar_ucap', id: k.id }); toast(L('Ucapanmu terkirim 💙', 'Wish sent 💙')); refill(); });
-    } }, self ? '🎉 ' + (k.n || 0) + L(' ucapan untukmu', ' wishes for you') : k.sudah ? '💙 ' + L('Sudah diucapkan', 'Sent') + ' · ' + k.n : '👏 ' + (k.jenis === 'Penghargaan Satker' ? L('Beri selamat', 'Congratulate') : L('Beri ucapan', 'Send wishes')) + (k.n ? ' · ' + k.n : ''));
-  return el('div', { style: `width:${preview ? '100%' : '258px'};box-sizing:border-box;border-radius:20px;padding:14px;background:${st[1]};display:flex;flex-direction:column;gap:4px;flex:none` },
-    el('span', { style: `font-size:12px;font-weight:800;color:${st[2]}` }, EMO[st[0]] + ' ' + L(st[3], st[4])),
-    el('span', { style: 'font-size:13px;font-weight:700;color:#33425C;line-height:1.35' }, t.nm || '—'),
+      if (self) { openSheet(close => [el('h2', { class: 'h2' }, L('Yang menyukai kabarmu', 'People who liked your news')), (k.dari || []).length ? el('div', { class: 'stack', style: 'gap:6px' }, k.dari.map(n => el('span', { style: 'font-size:14px;font-weight:700' }, n))) : el('span', { class: 'hint' }, L('Belum ada. Nanti muncul di sini.', 'Nobody yet. They will show here.')), el('button', { class: 'btn ghost', onclick: close }, L('Tutup', 'Close'))]); return; }
+      if (k.sudah && !baru) return;
+      busy(hati, async () => { S.feed = await api({ action: k.sudah ? 'kabar_batal' : 'kabar_ucap', id: k.id }); refill(); });
+    } }, ikonKecil('halloo-sapa-hati', suka), (k.n || 0) + L(' suka', ' likes'));
+  const komBtn = preview || !baru ? null : el('button', { type: 'button', onclick: () => kabarKomentar(k, refill), style: 'display:flex;align-items:center;gap:6px;background:none;border:0;padding:6px 2px;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:var(--muted2);min-height:40px' }, ikonKecil('halloo-kecil-percakapan', true), kom.length + L(' komentar', kom.length === 1 ? ' comment' : ' comments'));
+  return el('div', { style: `width:${preview ? '100%' : 'var(--kw,100%)'};box-sizing:border-box;border-radius:20px;padding:14px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;flex:none` },
+    el('div', { class: 'row', style: 'gap:8px;align-items:center' }, el('span', { style: `font-size:12px;font-weight:800;color:${st[2]};background:${st[1]};border-radius:99px;padding:3px 10px` }, EMO[st[0]] + ' ' + L(st[3], st[4]))),
+    el('span', { style: 'font-size:13px;font-weight:700;color:#33425C;line-height:1.35;margin-top:4px' }, t.nm || '—'),
     el('span', { class: 'fr', style: 'font-size:17px;line-height:1.25' }, t.mn || '—'),
     t.sub ? el('span', { style: 'font-size:12px;color:var(--muted2);line-height:1.35' }, t.sub) : null,
-    el('div', { class: 'row', style: 'gap:8px;margin-top:6px' }, b, preview ? null : waMini(() => waOpen(kabarWA(k)))));
+    akhir ? el('button', { type: 'button', onclick: () => kabarKomentar(k, refill), style: 'margin-top:6px;text-align:left;border:0;cursor:pointer;font:inherit;background:var(--pri-l);border-radius:14px;padding:8px 12px;color:var(--ink);display:flex;flex-direction:column;gap:1px' },
+      el('b', { style: 'font-size:12.5px' }, akhir.nama), el('span', { style: 'font-size:12.5px;line-height:1.4' }, akhir.teks),
+      kom.length > 1 ? el('span', { style: 'font-size:12px;font-weight:800;color:var(--pri-d);margin-top:2px' }, L('Lihat semua komentar (', 'See all comments (') + kom.length + ')') : null) : null,
+    el('div', { class: 'row', style: 'gap:14px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);align-items:center' }, hati, komBtn, el('span', { class: 'grow' }),
+      preview ? null : el('span', { 'aria-hidden': 'true', style: 'width:1px;height:24px;background:var(--line)' }), preview ? null : waMini(() => waOpen(kabarWA(k)), null, 36)));
 }
 
 /* polling */
@@ -2953,7 +2999,7 @@ function feedSections(box) {
     box.replaceChildren(...nn(
       polls.length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, EMO.poll + ' Polling'), polls.map(p => pollCard(p, draw))) : null,
       kab.length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '🎉 ' + L('Kabar baik', 'Good news')),
-        el('div', { class: 'carousel' }, kab.map(k => kabarCard(k, draw))),
+        el('div', { class: 'carousel', style: '--kw:' + (kab.length > 1 ? 'calc(100% - 26px)' : '100%') }, kab.map(k => kabarCard(k, draw))),
         kab.some(k => k.jenis === 'Ulang tahun') ? el('span', { class: 'small' }, '🎂 ' + L('Ucapan ulang tahun hanya untuk pegawai yang setuju · atur di menu Saya', 'Birthdays show only for staff who agreed · set it in Me')) : null) : null,
       el('div', { class: 'stack', style: 'gap:8px' },
         el('div', { class: 'between' }, el('span', { class: 'sec' }, '🎪 ' + L('Event ARK terdekat', 'Upcoming ARK events')), el('button', { class: 'btn soft sm', onclick: () => go('kalender') }, '📅 ' + L('Kalender', 'Calendar'))),

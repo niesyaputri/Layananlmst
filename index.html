@@ -351,7 +351,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#A6BCEF"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.9.14';
+const VERSI = '3.9.15';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -577,21 +577,25 @@ const YT = O(['Ya', 'Yes'], ['Tidak', 'No']);
 const GEDUNG = O('BI MRP', 'Gd. Soemitro', 'Wisma Mulia 1', 'Wisma Mulia 2');
 /* Ruang rapat kantor baru (Wisma Mulia 1, Lantai 41). Nama harus sama dengan daftar RUANG di layar TV. */
 const LOK41 = 'WM1 Lt. 41', GEDUNG41 = 'Wisma Mulia 1', LANTAI41 = '41';
-const KAP41 = { 'Rapat Khusus 1': 30, 'Rapat Khusus 2': 30, 'Rapat Besar 1': 20, 'Rapat Besar 2': 20, 'Auditor Eksternal 1': 20, 'Auditor Eksternal 2': 10, 'Serbaguna 1': 10, 'Serbaguna 2': 10, 'Serbaguna 3': 10, 'Serbaguna 4': 10 };
+const KAP41 = { 'Ruang Asurans 1': 30, 'Ruang Asurans 2': 20, 'Ruang Asurans 3': 10, 'Ruang Integritas': 30, 'Ruang Akuntabilitas 1': 20, 'Ruang Akuntabilitas 2': 20, 'Ruang Independen 1': 10, 'Ruang Independen 2': 10, 'Ruang Independen 3': 10, 'Ruang Independen 4': 10 };
+/* v3.9.15: nama ruang lama (sebelum 29 Des 2026). Pemesanan dan QR pintu lama tetap dikenali dengan nama barunya. */
+const RUANG_LAMA41 = { 'Rapat Khusus 1': 'Ruang Asurans 1', 'Auditor Eksternal 1': 'Ruang Asurans 2', 'Auditor Eksternal 2': 'Ruang Asurans 3', 'Rapat Khusus 2': 'Ruang Integritas', 'Rapat Besar 1': 'Ruang Akuntabilitas 1', 'Rapat Besar 2': 'Ruang Akuntabilitas 2', 'Serbaguna 1': 'Ruang Independen 1', 'Serbaguna 2': 'Ruang Independen 2', 'Serbaguna 3': 'Ruang Independen 3', 'Serbaguna 4': 'Ruang Independen 4' };
+const baruRuang = n => { const t = String(n || '').trim().replace(/\s+/g, ' '); const k = Object.keys(RUANG_LAMA41).filter(o => o.toLowerCase() === t.toLowerCase())[0]; return k ? RUANG_LAMA41[k] : t; };
+const lamaRuang = n => Object.keys(RUANG_LAMA41).filter(o => RUANG_LAMA41[o] === n)[0] || '';
 const RUANG41 = Object.keys(KAP41);
 const slugRuang = n => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-const ruangDariSlug = sl => RUANG41.filter(n => slugRuang(n) === slugRuang(sl))[0] || '';
+const ruangDariSlug = sl => RUANG41.filter(n => slugRuang(n) === slugRuang(sl) || slugRuang(lamaRuang(n)) === slugRuang(sl) || slugRuang(n) === 'ruang-' + slugRuang(sl))[0] || '';
 const is41 = v => v.lokasi === LOK41;
 const isLain = v => v.lokasi === 'Lainnya';
 const multiHari = v => v.lama === 'Lebih dari 1 hari';
 /* Denah Lantai 41 (v3.9.10): gambar denah dari Putri; kotak ruang [x, y, lebar, tinggi, kode] di atas gambar untuk dipilih. */
-const DENAH41 = { 'Rapat Khusus 1': [338, 61, 320, 85, 'RK 1'], 'Auditor Eksternal 1': [340, 171, 155, 124, 'AE 1'], 'Auditor Eksternal 2': [508, 171, 152, 124, 'AE 2'], 'Rapat Besar 1': [841, 57, 232, 76, 'RB 1'], 'Serbaguna 1': [841, 144, 232, 74, 'SG 1'], 'Serbaguna 2': [841, 229, 232, 74, 'SG 2'], 'Rapat Khusus 2': [841, 316, 232, 74, 'RK 2'], 'Serbaguna 3': [841, 401, 232, 74, 'SG 3'], 'Serbaguna 4': [841, 484, 232, 74, 'SG 4'], 'Rapat Besar 2': [841, 570, 232, 83, 'RB 2'] };
-const DENAH41_URUT = ['Rapat Khusus 1', 'Auditor Eksternal 1', 'Auditor Eksternal 2', 'Rapat Besar 1', 'Serbaguna 1', 'Rapat Khusus 2', 'Rapat Besar 2', 'Serbaguna 2', 'Serbaguna 3', 'Serbaguna 4'];
+const DENAH41 = { 'Ruang Asurans 1': [338, 61, 320, 85], 'Ruang Asurans 2': [340, 171, 155, 124], 'Ruang Asurans 3': [508, 171, 152, 124], 'Ruang Akuntabilitas 1': [841, 57, 232, 76], 'Ruang Independen 1': [841, 144, 232, 74], 'Ruang Independen 2': [841, 229, 232, 74], 'Ruang Integritas': [841, 316, 232, 74], 'Ruang Independen 3': [841, 401, 232, 74], 'Ruang Independen 4': [841, 484, 232, 74], 'Ruang Akuntabilitas 2': [841, 570, 232, 83] };
+const DENAH41_URUT = ['Ruang Asurans 1', 'Ruang Asurans 2', 'Ruang Asurans 3', 'Ruang Integritas', 'Ruang Akuntabilitas 1', 'Ruang Akuntabilitas 2', 'Ruang Independen 1', 'Ruang Independen 2', 'Ruang Independen 3', 'Ruang Independen 4'];
 function denah41(pilih, onPick) {
   const NS = 'http://www.w3.org/2000/svg';
   const mk = (t, a, txt) => { const n = document.createElementNS(NS, t); Object.keys(a).forEach(k => n.setAttribute(k, a[k])); if (txt != null) n.textContent = txt; return n; };
-  const s = mk('svg', { viewBox: '0 0 1115 760', role: 'img', 'aria-label': L('Denah ruang rapat Lantai 41', 'Floor 41 meeting room map'), style: 'width:100%;height:auto;display:block' });
-  s.append(mk('image', { href: 'icons/denah-lantai-41.jpg', x: 0, y: 0, width: 1115, height: 760 }));
+  const s = mk('svg', { viewBox: '0 0 1115 945', role: 'img', 'aria-label': L('Denah ruang rapat Lantai 41', 'Floor 41 meeting room map'), style: 'width:100%;height:auto;display:block' });
+  s.append(mk('image', { href: 'icons/denah-lantai-41-v2.jpg', x: 0, y: 0, width: 1115, height: 945 }));
   RUANG41.forEach(n => {
     const [x, y, w, h] = DENAH41[n], on = n === pilih;
     const r = mk('rect', { x: x - 3, y: y - 3, width: w + 6, height: h + 6, rx: 16, fill: on ? 'rgba(86,120,213,.30)' : 'rgba(255,255,255,0)', stroke: on ? '#304B9B' : 'none', 'stroke-width': on ? 6 : 0, style: onPick ? 'cursor:pointer' : '' });
@@ -602,11 +606,10 @@ function denah41(pilih, onPick) {
 }
 function bukaDenah(pilih, onPick) {
   openSheet(close => {
-    const k = DENAH41[pilih];
-    const baris = n => el('div', { style: 'display:grid;grid-template-columns:34px 1fr;gap:4px;align-items:baseline;line-height:1.35' }, el('b', { style: 'color:var(--ink)' }, DENAH41[n][4]), el('span', {}, n + ' · ' + KAP41[n] + L(' org', ' ppl')));
+    const baris = n => el('div', { style: 'line-height:1.35' }, el('b', { style: 'color:var(--ink)' }, n), el('span', {}, ' · ' + KAP41[n] + L(' orang', ' people')));
     return [
       el('div', { class: 'between' }, el('b', { style: 'font-size:18px' }, '📍 ' + L('Denah Lantai 41', 'Floor 41 map')), el('button', { class: 'iconbtn', 'aria-label': L('Tutup', 'Close'), onclick: close }, '✕')),
-      el('p', { class: 'hint', style: 'margin:0' }, pilih ? L(pilih + ' ditandai biru (' + k[4] + ').', pilih + ' is marked in blue (' + k[4] + ').') : '', L(' Ketuk kotak ruangan untuk memilihnya.', ' Tap a room to choose it.')),
+      el('p', { class: 'hint', style: 'margin:0' }, pilih ? L(pilih + ' ditandai biru.', pilih + ' is marked in blue.') : '', L(' Ketuk kotak ruangan untuk memilihnya.', ' Tap a room to choose it.')),
       el('div', { style: 'border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:10px 8px;background:rgba(248,250,255,.9);box-shadow:0 10px 28px rgba(70,95,200,.10)' }, denah41(pilih, n => { close(); onPick(n); })),
       el('div', { style: 'display:grid;grid-template-columns:78px 1fr 1fr;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:12px;background:rgba(248,250,255,.9);box-shadow:0 10px 28px rgba(70,95,200,.10);font-size:11.5px;color:var(--muted)' },
         el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:#E8EEFC;border-radius:16px;padding:10px 4px;font-weight:800;color:var(--ink);font-size:11.5px;line-height:1.25' }, el('span', { style: 'font-size:28px;line-height:1' }, '👥'), L('Daftar Ruang Rapat & Kapasitas', 'Meeting rooms & capacity')),
@@ -1128,8 +1131,8 @@ function konsulSatScreen() {
 function berandaScreen() {
   const info = (S.boot && S.boot.info) || [];
   const qr = qrRuang();
-  const ciList = (S.mine || []).filter(t => { const c = ciInfo(t); return c && c.st === 'buka'; }).sort((a, b) => (b.data.ruang === qr) - (a.data.ruang === qr));
-  const qrCi = qr && ciList.some(t => t.data.ruang === qr);
+  const ciList = (S.mine || []).filter(t => { const c = ciInfo(t); return c && c.st === 'buka'; }).sort((a, b) => (baruRuang(b.data.ruang) === qr) - (baruRuang(a.data.ruang) === qr));
+  const qrCi = qr && ciList.some(t => baruRuang(t.data.ruang) === qr);
   const recent = [];
   (S.mine || []).forEach(t => { if (t.kode && FORMS[t.kode] && !recent.some(x => x.kode === t.kode) && recent.length < 2) recent.push(t); });
   return shell([
@@ -1138,9 +1141,9 @@ function berandaScreen() {
     el('button', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:12px 14px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)', onclick: () => qrAmbil() ? qrLayarPenuh() : go('qrgedung') }, ic('akses', 'none', 'sm'), el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:14.5px' }, L('QR Akses Gedung', 'Building access QR')), el('span', { class: 'hint', style: 'font-size:12.5px' }, qrAmbil() ? L('Ketuk untuk tampilkan di gate', 'Tap to show at the gate') : L('Simpan QR gedungmu di HP ini', 'Save your building QR on this phone'))), lic('chev')),
     ciList.map(t => { const b = el('button', { class: 'btn sm', style: 'flex:none', onclick: () => ciKirim(t, b) }, L('Check-in', 'Check in'));
       return el('div', { class: 'card', style: 'flex-direction:row;align-items:center;gap:12px;padding:14px;background:#DCE7FA;border-color:#C9D7F5' }, ikonImg('loc', 30),
-        el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Waktunya check-in · ', 'Time to check in · ') + t.data.ruang),
+        el('div', { class: 'grow stack', style: 'gap:1px' }, el('b', { style: 'font-size:15px' }, L('Waktunya check-in · ', 'Time to check in · ') + baruRuang(t.data.ruang)),
           el('span', { class: 'hint', style: 'font-size:12.5px' }, jwJam(t.data.mulai) + '–' + jwJam(t.data.selesai) + L(' · paling lambat ', ' · by ') + ciJam(t.data._batas) + L(', kalau tidak batal otomatis', ', or it is cancelled'))), b); }),
-    qr && !qrCi ? el('div', { class: 'note blue', role: 'status' }, '📍', el('span', { class: 'grow' }, el('b', {}, L('Pesan Ruang ' + qrRuang() + '. ', 'Book ' + qrRuang() + '. ')), L('Pilih dulu satkernya, lalu formulir langsung terbuka dengan ruangan ini.', 'Pick the unit first, then the form opens with this room.')),
+    qr && !qrCi ? el('div', { class: 'note blue', role: 'status' }, '📍', el('span', { class: 'grow' }, el('b', {}, L('Pesan ' + qrRuang() + '. ', 'Book ' + qrRuang() + '. ')), L('Pilih dulu satkernya, lalu formulir langsung terbuka dengan ruangan ini.', 'Pick the unit first, then the form opens with this room.')),
       el('button', { class: 'btn sm line', style: 'flex:none', onclick: () => { qrRuangHapus(); render(); } }, L('Batal', 'Cancel'))) : null,
     satkerGrid(s => { S.untuk = s; const r = qrRuang(); if (r) { qrRuangHapus(); go('form', { kode: 'ruang', prefill: { lokasi: LOK41, ruang: r } }); } else go('layanan'); }),
     recent.length ? el('div', { class: 'stack', style: 'gap:8px' }, el('span', { class: 'sec' }, '🔁 ' + L('Pesan lagi', 'Order again')),
@@ -1182,7 +1185,7 @@ function jwMuat(dari, sampai) {
   const k = dari + '|' + sampai, c = JWC[k];
   if (c && Date.now() - c.t < 60000) return Promise.resolve(c.list);
   return api({ action: 'jadwal_ruang', dari, sampai }).then(r => {
-    const list = (r.jadwal || []).filter(x => RUANG41.includes(x.ruang)).map(x => ({ r: x.ruang, d: x.tanggal, d2: x.tanggal_selesai && x.tanggal_selesai > x.tanggal ? x.tanggal_selesai : x.tanggal, m: x.mulai, s: x.selesai, sat: x.satker, pic: x.pic || '', ci: x.checkin || '', bt: x.batas || '' }));
+    const list = (r.jadwal || []).map(x => Object.assign({}, x, { ruang: baruRuang(x.ruang) })).filter(x => RUANG41.includes(x.ruang)).map(x => ({ r: x.ruang, d: x.tanggal, d2: x.tanggal_selesai && x.tanggal_selesai > x.tanggal ? x.tanggal_selesai : x.tanggal, m: x.mulai, s: x.selesai, sat: x.satker, pic: x.pic || '', ci: x.checkin || '', bt: x.batas || '' }));
     JWC[k] = { t: Date.now(), list };
     return list;
   });
@@ -1530,7 +1533,7 @@ function formScreen() {
   if (!FORM || FORM.kode !== kode || FORM.untuk !== S.untuk || FORM.stamp !== S.p.stamp) {
     const vals = Object.assign({}, S.p.prefill || {});
     flatFields(kode).forEach(f => { if (f.me && !vals[f.k]) vals[f.k] = S.me.nama; });
-    if (kode === 'ruang') delete vals.cadangan;
+    if (kode === 'ruang') { delete vals.cadangan; if (vals.ruang) vals.ruang = baruRuang(vals.ruang); }
     if (kode === 'ruang' && !vals.lama) vals.lama = vals.tanggal_selesai && vals.tanggal && vals.tanggal_selesai > vals.tanggal ? 'Lebih dari 1 hari' : '1 hari';
     if (kode === 'ruang' && !vals.lokasi && vals.gedung) {
       const ok41 = /^(wisma\s*mulia\s*(1|i)|wm\s*1)$/i.test(String(vals.gedung).trim()) && String(vals.lantai || '').trim() === LANTAI41 && RUANG41.includes(vals.ruang);
@@ -1572,7 +1575,10 @@ function formScreen() {
     clearTimeout(ct);
     ct = setTimeout(async () => {
       try {
-        const r = await api({ action: 'cek_ruang', gedung: v.gedung, lantai: v.lantai, ruang: v.ruang, tanggal: v.tanggal, tanggal_selesai: t2, mulai: v.mulai, selesai: v.selesai });
+        const tanya = ru => api({ action: 'cek_ruang', gedung: v.gedung, lantai: v.lantai, ruang: ru, tanggal: v.tanggal, tanggal_selesai: t2, mulai: v.mulai, selesai: v.selesai });
+        const lama = is41(v0) ? lamaRuang(v.ruang) : '';
+        const hasil = await Promise.all([tanya(v.ruang)].concat(lama ? [tanya(lama)] : []));
+        const r = { bentrok: [].concat(...hasil.map(h => h.bentrok || [])).filter((b, i, a) => a.findIndex(c => c.no === b.no) === i) };
         const tglB = b => t2 || (b.tanggal_selesai && b.tanggal_selesai !== b.tanggal) ? (b.tanggal_selesai && b.tanggal_selesai !== b.tanggal ? fmtD(b.tanggal) + '–' + fmtD(b.tanggal_selesai) : fmtD(b.tanggal || v.tanggal)) + ' ' : '';
         F.clashBox.replaceChildren(r.bentrok.length
           ? el('div', { class: 'note red', role: 'status' }, svg('warn', 20), el('span', {}, el('b', {}, L('Bentrok: ', 'Clash: ')), r.bentrok.map(b => L('sudah dipesan ', 'already booked by ') + b.untuk + ' ' + tglB(b) + b.mulai + '–' + b.selesai).join('; ') + '. ' + L('Pilih jam atau ruangan lain.', 'Choose another time or room.')))
@@ -2361,7 +2367,7 @@ function jadwalRuangScreen() {
         const isi = list.filter(t => diHari(t, iso)).sort((a, b) => String((a.data || {}).mulai || '').localeCompare(String((b.data || {}).mulai || '')));
         return el('div', { class: 'jr-day' },
           el('div', { class: 'jr-head' }, HARI[LANG][d.getDay()] + ', ' + fmtD(iso), iso === todayISO() ? pill(L('Hari ini', 'Today'), 'var(--pri-l)', 'var(--pri-d)') : null, libur ? pill(L('Akhir pekan', 'Weekend'), '#E4E9FB', '#304B9B') : null),
-          isi.length ? isi.map(t => { const x = t.data || {}; const tempat = di41(t) ? (x.ruang || '') : [x.ruang, x.gedung, x.lantai ? L('Lt. ', 'Fl. ') + x.lantai : ''].filter(Boolean).join(', ');
+          isi.length ? isi.map(t => { const x = t.data || {}; const tempat = di41(t) ? baruRuang(x.ruang) : [x.ruang, x.gedung, x.lantai ? L('Lt. ', 'Fl. ') + x.lantai : ''].filter(Boolean).join(', ');
             return el('button', { class: 'jr-item', onclick: () => go('tdetail', { no: t.no }) },
               el('span', { class: 'jr-time' }, (x.mulai || '') + (x.selesai ? '\n–' + x.selesai : '')),
               el('span', { class: 'stack', style: 'gap:2px' }, el('b', {}, tempat || '-'), el('span', { class: 'hint' }, t.untuk + (x.judul ? ' · ' + x.judul : '') + (x.peserta ? ' · ' + x.peserta + L(' orang', ' people') : ''))),
@@ -3318,7 +3324,7 @@ const QR_KEY = 'lmst_qr_ruang';
     if (r) localStorage.setItem(QR_KEY, JSON.stringify({ r, t: Date.now() }));
   } catch (e) {}
 })();
-function qrRuang() { try { const x = JSON.parse(localStorage.getItem(QR_KEY) || 'null'); if (x && x.r && Date.now() - x.t < 2 * 3600e3 && RUANG41.includes(x.r)) return x.r; localStorage.removeItem(QR_KEY); } catch (e) {} return ''; }
+function qrRuang() { try { const x = JSON.parse(localStorage.getItem(QR_KEY) || 'null'); if (x && x.r && Date.now() - x.t < 2 * 3600e3 && RUANG41.includes(baruRuang(x.r))) return baruRuang(x.r); localStorage.removeItem(QR_KEY); } catch (e) {} return ''; }
 function qrRuangHapus() { try { localStorage.removeItem(QR_KEY); } catch (e) {} }
 
 /* ============ MULAI ============ */

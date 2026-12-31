@@ -280,7 +280,7 @@ a,.link{color:#2747E8}
 .bar.komp>i+i{box-shadow:inset 2px 0 0 #fff}
 
 .mi{position:relative;display:inline-flex;flex-shrink:0}.mi img{width:100%;height:100%;object-fit:contain;display:block}.mi.ei{width:1.25em;height:1.25em;vertical-align:-.25em;margin:0 .05em}
-/* v3.10.0: Mading ARK */
+/* v3.11.0: Mading ARK */
 @font-face{font-family:'MD Fredoka';font-weight:600 700;font-display:swap;src:url(fonts/fredoka.woff2) format('woff2')}
 @font-face{font-family:'MD Caveat';font-weight:700;font-display:swap;src:url(fonts/caveat.woff2) format('woff2')}
 @font-face{font-family:'MD Patrick';font-weight:400;font-display:swap;src:url(fonts/patrick-hand.woff2) format('woff2')}
@@ -358,6 +358,18 @@ a,.link{color:#2747E8}
 .md-meja button{border:1.5px solid #fff;background:rgba(248,250,255,.9);border-radius:20px;padding:9px 3px;font-weight:700;font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:84px;box-shadow:0 6px 16px rgba(70,95,200,.1);cursor:pointer;color:var(--ink)}.md-meja img{width:34px;height:34px}
 .md-tx{border:0;background:none;padding:6px 0;min-height:36px;text-align:left;font-weight:700;font-size:12.5px;color:#5A4A8C;text-decoration:underline;cursor:pointer}
 .md-cek{display:flex;gap:9px;align-items:flex-start;font-size:13.5px}.md-cek input{width:20px;height:20px;margin:0;accent-color:#6B55B0;flex:none}
+.md-main{gap:.55em;padding:1.4em 1em 1em}
+.md-pl{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border-radius:14px;border:1px solid rgba(86,120,213,.28);background:rgba(255,255,255,.82);padding:6px 12px;text-align:left;font-weight:700;font-size:14px;color:#1B2250;cursor:pointer}
+.md-pl:disabled{cursor:default;opacity:1}.md-pl span{position:relative;flex:1;min-width:0;overflow-wrap:anywhere}.md-pl b{position:relative}
+.md-pl i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#C9D8FA,#A9C2F4)}
+.md-pl em{flex:none;width:27px;height:27px;border-radius:50%;background:#E4D8F5;color:#46337F;font-style:normal;font-weight:800;text-align:center;line-height:27px}
+.md-pl.on{border:2px solid #5678D5}.md-pl.bn{background:#5678D5;color:#fff}.md-pl.bn em{background:#fff;color:#304B9B}.md-pl.rd{opacity:.6}
+.md-knl{display:flex;align-items:center;gap:12px}.md-knl .md-fto,.md-muka{width:72px;height:72px;flex:none;border-radius:50%;border:3px solid #fff}.md-muka{object-fit:cover}
+.md-jw small{display:block;font-size:12px;font-weight:700;color:#6B4E78}.md-tp .md-jw span{font:400 1.07em/1.28 'MD Patrick',cursive;overflow-wrap:anywhere}.md-antre .md-jw span{font-size:13.5px}
+.md-mbx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.md-mbx button{display:flex;align-items:center;gap:8px;min-height:54px;border-radius:16px;border:1px solid rgba(86,120,213,.22);background:#fff;font-weight:700;font-size:13px;line-height:1.2;text-align:left;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.md-mbx img{width:32px;height:32px;flex:none}.md-mbx button.on{border:2px solid #5678D5;background:#DCE7FA;color:#304B9B}
+.md-ide{display:flex;flex-direction:column;gap:6px}.md-ide button{border:1px dashed #A99ACF;border-radius:14px;background:#F6F1FD;color:#45367F;text-align:left;font-size:13px;line-height:1.35;padding:9px 12px;min-height:44px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -429,7 +441,7 @@ IC.arkc = '<rect x="3" y="19" width="18" height="2.5" rx="1.2" fill="#A6BCEF"/><
 /* ============ PENGATURAN ============
    Tempel URL Web app Google Apps Script di antara tanda kutip (lihat panduan). Harus diawali https:// */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwlxeWsdrMc8Fa6jEy3aBBLKlC6FkgdxHx9U8rGIwitWFyCZknh_Nm2RDxgu1B1nHNiMg/exec'; // ← tempel URL Web app BARU (deployment v3.7.0) di antara tanda kutip
-const VERSI = '3.10.0';
+const VERSI = '3.11.0';
 
 /* ============ KODE UNDANGAN ============
    Saat pertama kali membuka aplikasi, pegawai wajib memasukkan kode undangan dari LMSt ARK.
@@ -592,7 +604,7 @@ function logout(expired, sudahTanya) {
     el('button', { class: 'btn', onclick: () => { qrHapus(); close(); logout(false, true); } }, L('Hapus QR lalu keluar', 'Delete QR and sign out')),
     el('button', { class: 'btn ghost', onclick: () => { close(); logout(false, true); } }, L('Simpan QR, tetap keluar', 'Keep QR and sign out'))]);
   if (S.token && !expired) { const b = { action: 'keluar' }; api(b).catch(() => {}); }
-  S.nama = ''; S.token = ''; S.me = null; S.boot = null; S.mine = null; S.tim = null; S.pinKabag = ''; S.md = null; S.mdf = null; Object.keys(mdFoto).forEach(k => { delete mdFoto[k]; });
+  S.nama = ''; S.token = ''; S.me = null; S.boot = null; S.mine = null; S.tim = null; S.pinKabag = ''; S.md = null; S.mdf = null; S.mdk = null; Object.keys(mdFoto).forEach(k => { delete mdFoto[k]; });
   LS.del('lmst3_sess'); try { localStorage.removeItem('lmst_foto'); } catch (e) {}
   go('login', {}, true);
   if (expired) toast(L('Sesi berakhir. Silakan masuk lagi.', 'Session ended. Please sign in again.'), true);
@@ -3381,10 +3393,22 @@ function rekanCard(t) {
 }
 
 /* ============ RENDER ============ */
-/* ============ MADING ARK (v3.10.0) ============ */
+/* ============ MADING ARK (v3.11.0) ============ */
 const MDI = n => 'icons/mading/' + n + '.webp';
-const MD_KAT = [['Semua', 'All', 'pin'], ['Pengumuman', 'Announcements', 'umum'], ['Pegawai bulan ini', 'Colleague of the month', 'medali'], ['Ucapan selamat', 'Congratulations', 'selamat'], ['Salam', 'Greetings', 'salam'], ['Pesan', 'Messages', 'surat'], ['Pantun', 'Pantun', 'pantun'], ['Resep', 'Recipes', 'resep'], ['Tips kerja', 'Work tips', 'tips'], ['Artikel', 'Articles', 'artikel'], ['Galeri foto', 'Photo gallery', 'foto']];
-const mdKat = k => MD_KAT.find(x => x[0] === k) || MD_KAT[0];
+const MD_KAT = [['Semua', 'All', 'pin'], ['Pengumuman', 'Announcements', 'umum'], ['Kuis dan polling', 'Quiz and poll', 'polling'], ['ARK Mailbox', 'ARK Mailbox', 'surat'], ['ARK Spotlight', 'ARK Spotlight', 'piala'], ['Meet Our Squad', 'Meet Our Squad', 'halo'], ['Did You Know?', 'Did You Know?', 'lampu'], ['Pegawai bulan ini', 'Colleague of the month', 'medali'], ['Pantun', 'Pantun', 'pantun'], ['Resep', 'Recipes', 'resep'], ['Tips kerja', 'Work tips', 'tips'], ['Artikel', 'Articles', 'artikel'], ['Foto kebersamaan', 'Team photos', 'foto']];
+// ARK Mailbox: enam jenis kiriman, semuanya dicek tim dulu sebelum tampil.
+const MD_MAILBOX = [['Ucapan terima kasih', 'Thank you', 'terimakasih'], ['Apresiasi rekan kerja', 'Appreciation', 'piala'], ['Ucapan ulang tahun', 'Birthday wishes', 'kue'], ['Ucapan selamat', 'Congratulations', 'selamat'], ['Salam dan penyemangat', 'Greetings and cheers', 'semangat'], ['Foto kebersamaan', 'Team photos', 'foto']];
+const MD_LAIN = ['Pantun', 'Resep', 'Tips kerja', 'Artikel', 'Did You Know?'], MD_SEMUA = 'Semua rekan ARK';
+const mdMailbox = k => MD_MAILBOX.some(x => x[0] === k), mdPakaiUntuk = k => MD_MAILBOX.slice(0, 4).some(x => x[0] === k);
+const mdKat = k => MD_MAILBOX.find(x => x[0] === k) || MD_KAT.find(x => x[0] === k) || MD_KAT[0];
+const mdCocok = (p, k) => k === 'Semua' ? p.kat !== 'Meet Our Squad' : p.kat === k || (k === 'ARK Mailbox' && mdMailbox(p.kat)) || (k === 'ARK Spotlight' && p.kat === 'Apresiasi rekan kerja');
+const MD_TANYA = [['Sehari-hari aku mengerjakan', 'My everyday work'], ['Di luar kantor aku suka', 'Outside the office I like'], ['Ajak aku ngobrol soal', 'Talk to me about']];
+const MD_IDE = {
+  'Ucapan terima kasih': [['Terima kasih sudah membantuku minggu ini. Pekerjaanku jadi jauh lebih ringan.', 'Thank you for helping me this week. It made my work so much lighter.'], ['Terima kasih selalu sabar menjawab pertanyaanku.', 'Thank you for always answering my questions so patiently.']],
+  'Apresiasi rekan kerja': [['Caramu menjelaskan hal rumit jadi sederhana patut ditiru.', 'The way you make complicated things simple is inspiring.'], ['Kerja rapimu membuat seluruh tim tenang.', 'Your careful work keeps the whole team calm.']],
+  'Ucapan ulang tahun': [['Selamat ulang tahun! Semoga sehat, bahagia, dan banyak rezeki.', 'Happy birthday! Wishing you health and happiness.'], ['Selamat bertambah usia. Semoga tahun ini penuh cerita baik.', 'Happy birthday. May this year be full of good stories.']],
+  'Ucapan selamat': [['Selamat atas pencapaiannya. Kami ikut bangga!', 'Congratulations on your achievement. We are proud of you!'], ['Selamat, kerja kerasmu terbayar!', 'Congratulations, your hard work paid off!']],
+  'Salam dan penyemangat': [['Semangat ya, pelan-pelan pasti selesai.', 'Keep going, step by step you will get there.'], ['Jangan lupa istirahat sebentar dan minum air putih.', 'Remember to take a short break and drink some water.']] };
 const MD_KERTAS = [['Merah muda', 'Pink', '#FDE9EE'], ['Kuning lembut', 'Soft yellow', '#FBF3D9'], ['Biru muda', 'Light blue', '#DFECF7'], ['Ungu muda', 'Lavender', '#EAE3F7'], ['Putih', 'White', '#FFFDF9']];
 const MD_HIAS = [['pin', 'Pin', 'Pin'], ['selotip', 'Selotip', 'Tape'], ['sobek', 'Kertas sobek', 'Torn paper'], ['perangko', 'Perangko', 'Stamp']];
 const MD_STIKER = [['', 'Tidak', 'None'], ['hati', 'Hati', 'Heart'], ['bunga', 'Bunga', 'Flower'], ['bintang', 'Bintang', 'Star'], ['tepuk', 'Tepuk tangan', 'Applause'], ['hore', 'Hore', 'Hooray'], ['kopi', 'Kopi', 'Coffee']];
@@ -3396,7 +3420,7 @@ const MD_TEMA = [
   ['Ceria bersama', 'Cheerful together', ['#F2D98D', '#BBA9E3', '#F4B8C5', '#9CC9E0', '#F2D98D']], ['Bangga berbahasa', 'Proud of our language', ['#E58A9C', '#FFFFFF', '#BBA9E3', '#FFFFFF', '#E58A9C']],
   ['Pahlawan di sekitar kita', 'Heroes among us', ['#BBA9E3', '#FFFFFF', '#E58A9C', '#F2D98D', '#E1D9F3']], ['Integritas setiap hari', 'Integrity every day', ['#9CC9E0', '#BBA9E3', '#FFFFFF', '#F2D98D', '#E1D9F3']]];
 const mdTema = () => { const n = (S.md && S.md.tema) || 0; return MD_TEMA[(n || +todayISO().slice(5, 7)) - 1]; };
-const mdForm0 = () => ({ jenis: 'Salam', judul: '', isi: '', foto: null, izin: false, kertas: 0, hias: 'pin', stiker: '', tanpa: false });
+const mdForm0 = () => ({ jenis: 'Ucapan terima kasih', untuk: '', judul: '', isi: '', foto: null, izin: false, kertas: 0, hias: 'pin', stiker: '', tanpa: false });
 const mdImg = (n, k) => el('img', { src: MDI(n), alt: '', class: k || '' });
 const mdSheet = b => openSheet(close => nn(b(close)));
 async function mdMuat() { S.md = await api({ action: 'mading_muat' }); return S.md; }
@@ -3455,6 +3479,8 @@ async function mdKecilkan(file) {
 }
 
 /* ---- satu tempelan ---- */
+const mdUntuk = p => L('Untuk ', 'For ') + (p.untuk === MD_SEMUA ? L('semua rekan ARK', 'everyone at ARK') : p.untuk), mdNama = p => p.untuk ? mdUntuk(p) : p.judul || L(...mdKat(p.kat));
+const mdTiga = p => p.j.map((v, i) => v ? el('div', { class: 'md-jw' }, el('small', {}, L(...MD_TANYA[i])), el('span', {}, v)) : null);
 const mdOleh = p => p.tanpa ? L('Tanpa nama', 'Anonymous') : p.nama + (p.satker ? ', ' + p.satker : '');
 const mdMiring = id => ((mdBenih(id) % 37) / 10 - 1.8).toFixed(1);
 function mdSukaBtn(p) {
@@ -3475,7 +3501,7 @@ function mdTempel(p, o) {
     o.tim && (p.sematkan || p.tv) ? el('span', { class: 'md-tanda' }, p.sematkan ? el('span', {}, L('Disematkan', 'Pinned')) : null, p.tv ? el('span', {}, 'TV') : null) : null,
     el('div', { class: 'md-ks', style: hias === 'sobek' ? mdSobek(p.id) : null }, hias === 'perangko' ? el('span', { class: 'md-tepi' }) : null,
       el('span', { class: 'md-kt' }, mdImg(k[2]), el('span', {}, L(k[0], k[1]))), p.foto ? (typeof p.foto === 'object' ? el('div', { class: 'md-fto', style: 'aspect-ratio:' + Math.min(2, Math.max(.6, p.foto.w / p.foto.h)) }, el('img', { src: p.foto.kecil, alt: '' })) : mdFotoEl(p.foto, p.rasio, o.besar)) : null,
-      p.judul ? el('h3', {}, p.judul) : null, el('div', { class: 'md-is' }, p.isi),
+      p.untuk || p.judul ? el('h3', {}, p.untuk ? mdUntuk(p) : p.judul) : null, p.j ? mdTiga(p) : el('div', { class: 'md-is' }, p.isi),
       el('div', { class: 'md-bw' }, el('span', { class: 'md-dr' }, mdOleh(p)), o.suka ? mdSukaBtn(p) : null)),
     p.stiker ? mdImg(p.stiker, 'md-stk') : null);
 }
@@ -3485,7 +3511,7 @@ const mdJudul = () => { const t = mdTema(); return el('div', { class: 'md-judul'
 function mdKartu(box) {
   const draw = () => {
     if (!S.md) { box.replaceChildren(); return; }
-    const p = S.md.post.slice(0, 2), t = S.md.tim, n = t ? t.cek + t.lapor : 0;
+    const p = S.md.post.filter(x => !x.j).slice(0, 2), t = S.md.tim, n = t ? t.cek + t.lapor : 0;
     box.replaceChildren(el('div', { class: 'md-papan md-pintu', role: 'button', tabindex: '0', 'aria-label': L('Buka Mading ARK', 'Open Mading ARK'), onclick: () => go('mading'), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('mading'); } } },
       mdJudul(), p.length ? el('div', { class: 'md-baris', style: 'padding:16px 4px 14px' }, p.map(x => el('div', { class: 'md-kolom' }, mdTempel(x)))) : el('p', { class: 'md-kosong' }, L('Belum ada tempelan. Yuk jadi yang pertama!', 'No posts yet. Be the first!')),
       el('div', { style: 'text-align:center' }, el('span', { class: 'btn sm' }, L('Buka Mading ARK', 'Open Mading ARK') + (n ? ' · ' + n + L(' perlu dicek', ' to review') : '')))));
@@ -3496,7 +3522,7 @@ function mdKartu(box) {
 /* ---- papan ---- */
 function mdSusun(list, kartu) {
   // Kertas lebar satu baris penuh. Kertas kecil dibagi ke dua kolom yang tingginya seimbang.
-  const tinggi = p => 6 + p.isi.length / 20 + p.isi.split('\n').length + (p.judul ? 2 : 0) + (p.foto ? 9 / (p.rasio || 1) : 0), out = []; let kecil = [];
+  const tinggi = p => 6 + p.isi.length / 20 + p.isi.split('\n').length + (p.judul || p.untuk ? 2 : 0) + (p.foto ? 9 / (p.rasio || 1) : 0), out = []; let kecil = [];
   const buang = () => {
     if (kecil.length === 1) out.push(el('div', { class: 'md-satu' }, kartu(kecil[0])));
     else if (kecil.length) { const t = [0, .8], k = [[], []]; kecil.forEach(p => { const i = t[1] < t[0] ? 1 : 0; k[i].push(kartu(p)); t[i] += tinggi(p); }); out.push(el('div', { class: 'md-baris' }, el('div', { class: 'md-kolom' }, k[0]), el('div', { class: 'md-kolom', style: 'padding-top:12px' }, k[1]))); }
@@ -3512,11 +3538,11 @@ function madingScreen() {
     const kat = S.p.k || 'Semua', tim = d.tim;
     kepala.replaceChildren(...nn(
       tim ? el('div', { class: 'md-meja' }, [['cek', tim.cek + tim.lapor ? tim.cek + tim.lapor + L(' perlu dicek', ' to review') : L('Tidak ada antrean', 'Nothing to review'), mdLembarCek], ['tema', L('Ganti tema', 'Change theme'), mdLembarTema], ['arsip', L('Arsip', 'Archive'), mdLembarArsip], ['medali', L('Hasil pilihan', 'Vote result'), mdLembarHasil]].map(([i, t, f]) => el('button', { onclick: () => f(fill) }, mdImg(i), t))) : null,
-      d.punyaku.length ? el('div', { class: 'card', style: 'gap:10px' }, el('b', {}, L('Kirimanmu', 'Your posts')), d.punyaku.map(p => el('div', { class: 'md-antre' }, el('div', { class: 'between' }, el('b', {}, p.judul || L(...mdKat(p.kat))), p.status === 'Dicek' ? pill(L('Sedang dicek', 'In review'), '#FBF3D9', '#6A5312') : pill(L('Dikembalikan', 'Returned'), '#FCE4EA', '#8E3049')), p.alasan ? el('span', { class: 'hint' }, L('Alasan: ', 'Reason: ') + p.alasan) : null,
+      d.punyaku.length ? el('div', { class: 'card', style: 'gap:10px' }, el('b', {}, L('Kirimanmu', 'Your posts')), d.punyaku.map(p => el('div', { class: 'md-antre' }, el('div', { class: 'between' }, el('b', {}, mdNama(p)), p.status === 'Dicek' ? pill(L('Sedang dicek', 'In review'), '#FBF3D9', '#6A5312') : pill(L('Dikembalikan', 'Returned'), '#FCE4EA', '#8E3049')), p.alasan ? el('span', { class: 'hint' }, L('Alasan: ', 'Reason: ') + p.alasan) : null,
         el('button', { class: 'btn line sm', style: 'align-self:flex-start', onclick: e => mdTarik(p, e.currentTarget, fill) }, p.status === 'Dicek' ? L('Tarik kiriman', 'Withdraw') : L('Hapus', 'Delete'))))) : null,
       el('div', { class: 'md-kat', role: 'group', 'aria-label': L('Kategori', 'Category') }, MD_KAT.map(([k, en, i]) => el('button', { class: kat === k ? 'on' : '', 'aria-pressed': kat === k ? 'true' : 'false', onclick: e => { S.p.k = k; const x = e.currentTarget.parentNode.scrollLeft; fill(); const b = kepala.querySelector('.md-kat'); if (b) b.scrollLeft = x; } }, mdImg(i), L(k, en))))));
-    const list = d.post.filter(p => kat === 'Semua' || p.kat === kat), pbi = kat === 'Semua' || kat === 'Pegawai bulan ini';
-    papan.replaceChildren(el('div', { class: 'md-papan' }, mdJudul(), el('div', { class: 'md-susun' }, pbi ? mdKartuPbi(fill) : null, mdSusun(list, p => mdTempel(p, { suka: true, tim: !!tim, buka: () => mdLembarDetail(p, fill) })), !list.length && !pbi ? el('p', { class: 'md-kosong' }, L('Belum ada tempelan di sini.', 'Nothing here yet.')) : null)));
+    const list = d.post.filter(p => mdCocok(p, kat)), main = ['Semua', 'Kuis dan polling'].includes(kat), squad = ['Semua', 'Meet Our Squad'].includes(kat), pbi = kat === 'Semua' || kat === 'Pegawai bulan ini';
+    papan.replaceChildren(el('div', { class: 'md-papan' }, mdJudul(), el('div', { class: 'md-susun' }, main && d.kuis ? mdKartuKuis(d.kuis, fill) : null, main && d.poll ? mdKartuPoll(d.poll, fill) : null, pbi ? mdKartuPbi(fill) : null, mdSusun(list.map(p => p.j ? Object.assign(p, { lebar: true }) : p), p => mdTempel(p, { suka: true, tim: !!tim, buka: () => mdLembarDetail(p, fill) })), squad ? mdAjakSquad(d, kat, fill) : null, !list.length && !pbi && !squad && !(main && (d.kuis || d.poll)) ? el('p', { class: 'md-kosong' }, main ? L('Kuis dan polling berikutnya segera hadir.', 'The next quiz and poll are coming soon.') : L('Belum ada tempelan di sini.', 'Nothing here yet.')) : null)));
   };
   const isiForm = () => mdIsiForm(form, isiForm, () => { fill(); window.scrollTo(0, 0); });
   fill(); isiForm();
@@ -3528,31 +3554,86 @@ async function mdTarik(p, btn, fill) {
   fill();
 }
 
+/* ---- kuis, polling, dan Meet Our Squad ---- */
+const mdPersen = (a, i) => { const n = a.reduce((x, y) => x + y, 0); return n ? Math.round(a[i] / n * 100) : 0; };
+// Pilih dulu, lalu kirim, karena jawabannya tidak bisa diganti.
+function mdPilihan(apa, d, ku, hasil, benar) {
+  const buka = apa === 'kuis' ? !d.dibuka : d.buka, bisa = buka && ku == null; let v = null;
+  const kirim = bisa ? el('button', { class: 'btn sm', style: 'align-self:flex-start', disabled: true, onclick: () => { let ok = false; busy(kirim, async () => { S.md = await api({ action: 'mading_jawab', apa, id: d.id, pilih: v }); ok = true; }).then(() => { if (ok) { d.fill(); toast(apa === 'kuis' ? L('Jawabanmu sudah tersimpan.', 'Your answer is saved.') : L('Pilihanmu sudah tersimpan.', 'Your vote is saved.')); } }); } }, apa === 'kuis' ? L('Kirim jawaban', 'Send answer') : L('Kirim pilihan', 'Send vote')) : null;
+  const n = d.opsi.map((o, i) => { const b = el('button', { class: 'md-pl' + (ku === i ? ' on' : '') + (benar == null ? '' : benar === i ? ' bn' : ' rd'), disabled: !bisa, 'aria-pressed': ku === i ? 'true' : 'false', onclick: () => { v = i; kirim.disabled = false; n.forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i ? 'true' : 'false'); }); } },
+    hasil && benar == null ? el('i', { style: 'width:' + mdPersen(hasil, i) + '%' }) : null, apa === 'kuis' ? el('em', {}, 'ABCD'[i]) : null, el('span', {}, o), hasil && benar == null ? el('b', {}, mdPersen(hasil, i) + '%') : null); return b; });
+  return [n, kirim];
+}
+const mdKertasMain = (id, w, pt, hias, ikon, nama, isi) => el('div', { class: 'md-tp', style: `--w:${w};--pt:${pt}deg` }, hias(id), el('div', { class: 'md-ks md-main' }, el('span', { class: 'md-kt' }, mdImg(ikon), el('span', {}, nama)), isi));
+function mdKartuKuis(k, fill) {
+  const ku = k.pilihanku, d = Object.assign({ fill }, k), tgl = HARI[LANG][dparse(k.selesai).getDay()] + ', ' + fmtD(k.selesai);
+  const nama = ku == null ? null : el('button', { class: 'md-saklar', role: 'switch', 'aria-checked': k.namaku ? 'true' : 'false', onclick: () => { if (S.busy) return; S.busy = true; api({ action: 'mading_namaku', id: k.id, nilai: !k.namaku }).then(r => { S.md = r; fill(); }, e => toast(e.message, true)).finally(() => { S.busy = false; }); } }, el('span', {}, L('Tampilkan namaku kalau benar', 'Show my name if I am right'), el('small', {}, L('Di Halloo dan layar TV, nama depan saja', 'In Halloo and on the TV, first name only'))), el('i'));
+  return mdKertasMain('kuis', '#FBF3D9', .5, mdSelotip, 'target', L('Kuis Mingguan', 'Weekly quiz'), nn(el('h3', {}, k.q), mdPilihan('kuis', d, ku, null, k.dibuka ? k.benar : null),
+    k.dibuka ? [el('div', { class: 'md-is' }, (ku == null ? '' : ku === k.benar ? L('Jawabanmu benar! ', 'You got it right! ') : L('Belum tepat, coba lagi minggu depan. ', 'Not quite, try again next week. ')) + k.suara[k.benar] + L(' dari ', ' of ') + k.total + L(' menjawab benar.', ' answered correctly.')), k.menang.length ? el('span', { class: 'hint' }, L('Selamat untuk ', 'Congratulations to ') + k.menang.join(', ') + '!') : null, ku === k.benar ? nama : null]
+      : ku == null ? el('span', { class: 'hint' }, L('Satu kali menjawab, dibuka ', 'One answer each, revealed on ') + tgl + '.') : [el('span', { class: 'hint' }, L('Jawabanmu tersimpan. Jawaban yang benar dibuka ', 'Your answer is saved. The right answer comes on ') + tgl + '.'), nama]));
+}
+function mdKartuPoll(p, fill) {
+  const ku = p.pilihanku ? p.pilihanku[0] : null;
+  return mdKertasMain('poll', '#DFECF7', -.5, mdPin, 'polling', L('Polling ARK', 'ARK poll'), nn(el('h3', {}, p.q), mdPilihan('polling', Object.assign({ fill }, p), ku, p.counts, null),
+    el('span', { class: 'hint' }, (p.counts ? p.total + L(' suara. ', ' votes. ') : '') + (p.buka ? L('Ditutup ', 'Closes ') + fmtD(p.selesai) : L('Sudah ditutup', 'Closed')) + '. ' + L('Yang terlihat hanya jumlahnya, bukan siapa memilih apa.', 'Only the totals are shown, never who voted for what.'))));
+}
+// Di Semua hanya satu rekan yang tampil. Saringan Meet Our Squad menampilkan semuanya.
+function mdAjakSquad(d, kat, fill) {
+  const p = kat === 'Semua' ? d.post.find(x => x.j) : null, cek = d.punyaku.some(x => x.j && x.status === 'Dicek');
+  return mdKertasMain('squad', '#FDE9EE', .5, mdSelotip, 'halo', 'Meet Our Squad', nn(
+    p ? [el('div', { class: 'md-knl' }, p.foto ? mdFotoEl(p.foto, 1) : null, el('div', {}, el('h3', {}, p.nama), el('span', { class: 'hint' }, p.satker))), mdTiga(p)] : kat === 'Semua' || !d.post.some(x => x.j) ? el('div', { class: 'md-is' }, L('Yuk kenalan! Tiga pertanyaan ringan supaya rekan lebih mengenalmu.', 'Say hello! Three light questions so colleagues get to know you.')) : null,
+    cek ? el('span', { class: 'hint' }, L('Perkenalanmu sedang dicek tim LMSt.', 'Your introduction is being reviewed.')) : el('button', { class: 'btn sm', style: 'align-self:flex-start', onclick: () => mdLembarKenal(fill) }, L('Kenalkan dirimu', 'Introduce yourself')),
+    p && d.post.filter(x => x.j).length > 1 ? el('button', { class: 'md-tx', onclick: () => { S.p.k = 'Meet Our Squad'; fill(); } }, L('Lihat rekan yang lain', 'See more colleagues')) : null));
+}
+function mdLembarKenal(fill) {
+  const f = S.mdk = S.mdk || { j: ['', '', ''], foto: null, izinTv: false };
+  mdSheet(close => {
+    const box = el('div', { class: 'stack' }), file = el('input', { type: 'file', id: 'md-kfoto', accept: 'image/*', style: 'display:none', onchange: async () => { const x = file.files[0]; if (!x) return; try { f.foto = await mdKecilkan(x); gambar(); } catch (e) { toast(e.message, true); } } });
+    const gambar = () => {
+      const sak = el('button', { type: 'button', class: 'md-saklar', role: 'switch', 'aria-checked': f.izinTv ? 'true' : 'false', onclick: () => { f.izinTv = !f.izinTv; sak.setAttribute('aria-checked', f.izinTv ? 'true' : 'false'); } }, el('span', {}, L('Boleh tampil di layar TV', 'May be shown on the TV'), el('small', {}, L('TV ruang rapat bisa terlihat tamu', 'Guests can see the meeting room TV'))), el('i'));
+      const b = el('button', { class: 'btn', onclick: () => { const j = f.j.map(x => x.trim()); if (!j.some(Boolean)) return toast(L('Isi minimal satu jawaban ya.', 'Answer at least one question.'), true); let ok = false; busy(b, async () => { S.md = await api({ action: 'mading_kirim', jenis: 'Meet Our Squad', j, foto: f.foto, izinTv: f.izinTv, hias: 'pin', kertas: 0 }); ok = true; }).then(() => { if (ok) { S.mdk = null; close(); fill(); toast(L('Terkirim. Tim LMSt mengeceknya dulu.', 'Sent. The LMSt team will review it first.')); } }); } }, L('Kirim', 'Send'));
+      box.replaceChildren(...nn(MD_TANYA.map((t, i) => { const n = el('input', { class: 'in', id: 'md-k' + i, maxlength: 70, value: f.j[i], oninput: () => { f.j[i] = n.value; } }); return [el('label', { class: 'lbl', for: 'md-k' + i }, L(...t)), n]; }),
+        el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn line sm', onclick: () => file.click() }, f.foto ? L('Ganti foto', 'Change photo') : L('Tambah foto, boleh kosong', 'Add a photo, optional')), f.foto ? el('button', { type: 'button', class: 'btn rose sm', onclick: () => { f.foto = null; gambar(); } }, L('Hapus foto', 'Remove photo')) : null), file, f.foto ? el('img', { class: 'md-muka', src: f.foto.kecil, alt: L('Fotomu', 'Your photo') }) : null, sak, b));
+    };
+    gambar();
+    return [el('h2', { class: 'h2' }, L('Kenalkan dirimu', 'Introduce yourself')), el('span', { class: 'hint' }, L('Tiga pertanyaan ringan untuk Meet Our Squad. Isi yang kamu suka saja, minimal satu.', 'Three light questions for Meet Our Squad. Answer the ones you like, at least one.')), box, el('button', { class: 'btn ghost', onclick: close }, L('Tutup', 'Close'))];
+  });
+}
+
 /* ---- formulir Tempel ---- */
+function mdKolomUntuk(f, lihat) { // pilih nama dari daftar pegawai
+  let tmr; const sug = el('div', { class: 'stack', style: 'gap:6px' }), semua = el('button', { type: 'button', class: 'md-nm' + (f.untuk === MD_SEMUA ? ' on' : ''), onclick: () => atur(MD_SEMUA) }, L('Semua rekan ARK', 'Everyone at ARK'));
+  const cari = el('input', { class: 'in', id: 'md-untuk', autocomplete: 'off', placeholder: L('Ketik nama rekan', 'Type a name'), value: f.untuk === MD_SEMUA ? '' : f.untuk, oninput: () => { f.untuk = ''; semua.classList.remove('on'); lihat(); clearTimeout(tmr); const q = cari.value.trim(); if (q.length < 2) { sug.replaceChildren(); return; } tmr = setTimeout(async () => { try { const r = await api({ action: 'cari_rekan', q }); if (cari.value.trim() !== q || f.untuk) return; sug.replaceChildren(...r.hasil.filter(h => h.nama !== S.me.nama).map(h => el('button', { type: 'button', class: 'md-nm', onclick: () => atur(h.nama) }, h.nama + (h.satker ? ' · ' + h.satker : '')))); } catch (e) { toast(e.message, true); } }, 300); } });
+  const atur = n => { f.untuk = n; cari.value = n === MD_SEMUA ? '' : n; semua.classList.toggle('on', n === MD_SEMUA); sug.replaceChildren(); lihat(); };
+  return [el('label', { class: 'lbl', for: 'md-untuk' }, L('Untuk siapa?', 'Who is it for?')), cari, sug, semua];
+}
 function mdIsiForm(box, ulang, selesai) {
-  const f = S.mdf, tim = S.me && S.me.tim, jenis = MD_KAT.slice(3).concat(tim ? [MD_KAT[1]] : []), maks = f.jenis === 'Artikel' ? 1500 : f.jenis === 'Resep' ? 600 : 300, umum = f.jenis === 'Pengumuman';
+  const f = S.mdf, tim = S.me && S.me.tim, lain = MD_LAIN.map(mdKat).concat(tim ? [MD_KAT[1]] : []), mb = mdMailbox(f.jenis), pu = mdPakaiUntuk(f.jenis), maks = f.jenis === 'Artikel' ? 1500 : f.jenis === 'Resep' ? 600 : 300, umum = f.jenis === 'Pengumuman';
   const contoh = el('div', { class: 'md-contoh' }), sisa = el('span', { class: 'hint' });
-  const lihat = () => { contoh.replaceChildren(mdTempel(Object.assign({}, f, { id: 'contoh', kat: f.jenis, isi: f.isi || L('Tulisanmu akan muncul di sini.', 'Your text will show here.'), nama: umum ? 'LMSt ARK' : S.me.nama, satker: umum ? '' : S.me.satker, tanpa: f.tanpa && !umum }))); sisa.textContent = f.isi.length + ' / ' + maks; };
+  const lihat = () => { contoh.replaceChildren(mdTempel(Object.assign({}, f, { id: 'contoh', judul: pu ? '' : f.judul, untuk: pu ? f.untuk : '', kat: f.jenis, isi: f.isi || L('Tulisanmu akan muncul di sini.', 'Your text will show here.'), nama: umum ? 'LMSt ARK' : S.me.nama, satker: umum ? '' : S.me.satker, tanpa: f.tanpa && !umum }))); sisa.textContent = f.isi.length + ' / ' + maks; };
   const pil = (list, k, isi, kelas) => el('div', { class: 'md-pil' }, list.map(x => el('button', { type: 'button', class: (kelas || '') + (f[k] === x[0] ? ' on' : ''), 'aria-pressed': f[k] === x[0] ? 'true' : 'false', 'aria-label': x[3] || null, style: x[4] || null, onclick: () => { f[k] = x[0]; ulang(); } }, isi(x))));
   const judul = el('input', { class: 'in', id: 'md-judul', maxlength: 50, value: f.judul, oninput: () => { f.judul = judul.value; lihat(); } });
   const isi = el('textarea', { class: 'in', id: 'md-isi', maxlength: maks, value: f.isi, oninput: () => { f.isi = isi.value; lihat(); } });
   const foto = el('input', { type: 'file', id: 'md-foto', accept: 'image/*', style: 'display:none', onchange: async () => { const x = foto.files[0]; if (!x) return; try { f.foto = await mdKecilkan(x); f.izin = false; ulang(); } catch (e) { toast(e.message, true); } } });
   const saklar = (k, a, b) => el('button', { type: 'button', class: 'md-saklar', role: 'switch', 'aria-checked': f[k] ? 'true' : 'false', onclick: () => { f[k] = !f[k]; ulang(); } }, el('span', {}, a, b ? el('small', {}, b) : null), el('i'));
   const kirim = el('button', { class: 'btn', onclick: () => {
+    if (pu && !f.untuk) { toast(L('Pilih dulu untuk siapa ya.', 'Choose who it is for first.'), true); box.querySelector('#md-untuk').focus(); return; }
     if (f.isi.trim().length < 5) { toast(L('Tulis isinya dulu ya.', 'Write something first.'), true); isi.focus(); return; }
     if (f.isi.trim().length > maks) { toast(L('Isinya terlalu panjang. Paling banyak ', 'The text is too long. At most ') + maks + L(' huruf.', ' characters.'), true); isi.focus(); return; }
-    if (f.jenis === 'Galeri foto' && !f.foto) return toast(L('Pilih fotonya dulu ya.', 'Choose a photo first.'), true);
+    if (f.jenis === 'Foto kebersamaan' && !f.foto) return toast(L('Pilih fotonya dulu ya.', 'Choose a photo first.'), true);
     if (f.foto && !f.izin) return toast(L('Pastikan orang di foto sudah setuju, lalu nyalakan tandanya.', 'Make sure everyone in the photo agrees, then turn on the switch.'), true);
     let ok = false;
-    busy(kirim, async () => { const r = await api({ action: 'mading_kirim', jenis: f.jenis, judul: f.judul.trim(), isi: f.isi.trim(), foto: f.foto, izin: f.izin, kertas: f.kertas, hias: f.hias, stiker: f.stiker, tanpa: f.tanpa && !umum }); S.md = r; ok = r.dicek ? 1 : 2; }).then(() => {
+    busy(kirim, async () => { const r = await api({ action: 'mading_kirim', jenis: f.jenis, untuk: pu ? f.untuk : '', judul: pu ? '' : f.judul.trim(), isi: f.isi.trim(), foto: f.foto, izin: f.izin, kertas: f.kertas, hias: f.hias, stiker: f.stiker, tanpa: f.tanpa && !umum }); S.md = r; ok = r.dicek ? 1 : 2; }).then(() => {
       if (!ok) return; S.mdf = mdForm0(); S.p.k = 'Semua'; ulang(); selesai(); toast(ok === 1 ? L('Terkirim. Tim LMSt mengeceknya dulu.', 'Sent. The LMSt team will review it first.') : L('Sudah ditempel di Mading ARK!', 'Posted on Mading ARK!')); });
-  } }, L('Tempel', 'Post'));
+  } }, mb ? L('Kirim ke ARK Mailbox', 'Send to ARK Mailbox') : L('Tempel', 'Post'));
   lihat();
   box.replaceChildren(...nn(el('h2', { class: 'h2' }, L('Tempel di Mading ARK', 'Post on Mading ARK')),
-    el('span', { class: 'lbl' }, L('Jenis', 'Type')), pil(jenis, 'jenis', x => L(x[0], x[1])),
-    el('label', { class: 'lbl', for: 'md-judul' }, L('Judul, boleh kosong', 'Title, optional')), judul,
+    el('span', { class: 'lbl' }, 'ARK Mailbox'), el('div', { class: 'md-mbx' }, MD_MAILBOX.map(x => el('button', { type: 'button', class: f.jenis === x[0] ? 'on' : '', 'aria-pressed': f.jenis === x[0] ? 'true' : 'false', onclick: () => { f.jenis = x[0]; ulang(); } }, mdImg(x[2]), L(x[0], x[1])))),
+    el('span', { class: 'lbl' }, L('Kiriman lain', 'Other posts')), pil(lain, 'jenis', x => L(x[0], x[1])),
+    pu ? mdKolomUntuk(f, lihat) : [el('label', { class: 'lbl', for: 'md-judul' }, L('Judul, boleh kosong', 'Title, optional')), judul],
     el('label', { class: 'lbl', for: 'md-isi' }, L('Isi', 'Text')), isi, sisa,
-    el('span', { class: 'lbl' }, L('Foto', 'Photo') + (f.jenis === 'Galeri foto' ? '' : L(', boleh kosong', ', optional'))), el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn line sm', onclick: () => foto.click() }, f.foto ? L('Ganti foto', 'Change photo') : L('Pilih foto', 'Choose photo')), f.foto ? el('button', { type: 'button', class: 'btn rose sm', onclick: () => { f.foto = null; f.izin = false; ulang(); } }, L('Hapus foto', 'Remove photo')) : null), foto,
+    MD_IDE[f.jenis] ? [el('span', { class: 'hint' }, L('Butuh ide? Tekan salah satu, lalu ubah sesukamu.', 'Need an idea? Tap one, then change it as you like.')), el('div', { class: 'md-ide' }, MD_IDE[f.jenis].map(t => el('button', { type: 'button', onclick: () => { f.isi = L(...t); isi.value = f.isi; lihat(); } }, L(...t))))] : null,
+    el('span', { class: 'lbl' }, L('Foto', 'Photo') + (f.jenis === 'Foto kebersamaan' ? '' : L(', boleh kosong', ', optional'))), el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn line sm', onclick: () => foto.click() }, f.foto ? L('Ganti foto', 'Change photo') : L('Pilih foto', 'Choose photo')), f.foto ? el('button', { type: 'button', class: 'btn rose sm', onclick: () => { f.foto = null; f.izin = false; ulang(); } }, L('Hapus foto', 'Remove photo')) : null), foto,
     f.foto ? saklar('izin', L('Orang di foto sudah setuju', 'Everyone in the photo agrees'), L('Fotonya bisa dilihat semua pegawai Depkom ARK', 'All Depkom ARK staff can see this photo')) : null,
     el('span', { class: 'lbl' }, L('Warna kertas', 'Paper colour')), pil(MD_KERTAS.map((x, i) => [i, '', '', L(x[0], x[1]), 'background:' + x[2]]), 'kertas', () => '', 'md-wr'),
     f.foto ? null : el('span', { class: 'lbl' }, L('Bingkai', 'Frame')), f.foto ? null : pil(MD_HIAS, 'hias', x => L(x[1], x[2])),
@@ -3560,7 +3641,8 @@ function mdIsiForm(box, ulang, selesai) {
     umum ? null : saklar('tanpa', L('Tampilkan tanpa nama', 'Post anonymously')),
     f.tanpa && !umum ? el('div', { class: 'md-info' }, mdImg('kunci'), el('span', {}, L('Namamu tidak tampil di papan dan tidak terlihat oleh tim yang mengecek. Kepala Bagian LMSt ARK tetap bisa melihat pengirimnya.', 'Your name is hidden from the board and from the reviewers. The Head of LMSt ARK can still see the sender.'))) : null,
     contoh,
-    el('div', { class: 'md-info' }, mdImg('penting'), el('span', {}, L('Jaga kata-kata ya: tanpa SARA, tanpa kata kasar, dan tanpa data atau dokumen pekerjaan. Tempelanmu bisa dipilih LMSt untuk tampil di layar TV.', 'Please keep it kind: nothing about ethnicity, religion or race that hurts, no harsh words, no work data. LMSt may show your post on the TV.'))), kirim));
+    el('div', { class: 'md-info' }, mdImg('penting'), el('span', {}, L('Jaga kata-kata ya: tanpa SARA, tanpa kata kasar, dan tanpa data atau dokumen pekerjaan. Tempelanmu bisa dipilih LMSt untuk tampil di layar TV.', 'Please keep it kind: nothing about ethnicity, religion or race that hurts, no harsh words, no work data. LMSt may show your post on the TV.'))),
+    mb ? el('div', { class: 'md-info' }, mdImg('cek'), el('span', {}, L('Semua kiriman ARK Mailbox dicek tim LMSt dulu sebelum tampil.', 'The LMSt team reviews every ARK Mailbox post before it shows.'))) : null, kirim));
 }
 
 /* ---- pegawai bulan ini ---- */
@@ -3581,7 +3663,7 @@ function mdKartuPbi(fill) {
 }
 function mdLembarJuara(j) {
   mdSheet(close => [el('h2', { class: 'h2' }, L('Pegawai bulan ini', 'Colleague of the month')), el('div', { class: 'md-besar', style: 'text-align:center' }, el('div', { style: 'display:flex;justify-content:center' }, mdMedali([mdBln(j.bulan), j.bulan.slice(0, 4)], 120)), el('h3', { class: 'md-nama' }, j.nama), el('p', { style: 'margin:0' }, (j.satker ? j.satker + ' · ' : '') + L('pilihan rekan kerja', 'chosen by colleagues'))),
-    (j.pesan || []).map((t, i) => el('div', { style: 'padding:8px 6px 0' }, mdTempel({ id: 'ps' + i, kat: 'Pesan', isi: t, nama: L('Rekan kerja', 'A colleague'), kertas: i % 5, hias: 'selotip' }))), el('button', { class: 'btn ghost', onclick: close }, L('Tutup', 'Close'))]);
+    (j.pesan || []).map((t, i) => el('div', { style: 'padding:8px 6px 0' }, mdTempel({ id: 'ps' + i, kat: 'Salam dan penyemangat', isi: t, nama: L('Rekan kerja', 'A colleague'), kertas: i % 5, hias: 'selotip' }))), el('button', { class: 'btn ghost', onclick: close }, L('Tutup', 'Close'))]);
 }
 function mdLembarUsul(fill) {
   const p = S.md.pbi;
@@ -3614,7 +3696,7 @@ function mdLembarDetail(p, fill) {
     return nn(el('div', { class: 'md-besar' }, mdTempel(p, { suka: true, lurus: true, besar: true })),
       p.punyaku ? el('button', { class: 'btn rose sm', onclick: async e => { await mdTarik(p, e.currentTarget, fill); close(); } }, L('Tarik tempelanku', 'Withdraw my post')) : null,
       tim ? [el('h2', { class: 'h2' }, L('Atur tempelan', 'Manage post')), el('div', { class: 'row' }, geser('naik', L('Naikkan', 'Move up')), geser('turun', L('Turunkan', 'Move down'))),
-        sak('lebar', L('Kertas lebar', 'Wide paper')), sak('sematkan', L('Sematkan', 'Pin'), L('Tetap di atas dan tidak masuk arsip setelah sebulan', 'Stays on top and is not archived after a month')), sak('tv', L('Pilih untuk layar TV', 'Choose for the TV'), L('Dipasang dari laptop, di Halloo Tim dalam Workspace', 'Placed from a laptop, in Halloo Tim in Workspace')),
+        sak('lebar', L('Kertas lebar', 'Wide paper')), sak('sematkan', L('Sematkan', 'Pin'), L('Tetap di atas dan tidak masuk arsip setelah sebulan', 'Stays on top and is not archived after a month')), p.izinTv === false ? el('span', { class: 'hint' }, L('Pegawai ini memilih tampil di Halloo saja.', 'This colleague chose to appear in Halloo only.')) : sak('tv', L('Pilih untuk layar TV', 'Choose for the TV'), L('Dipasang dari laptop, di Halloo Tim dalam Workspace', 'Placed from a laptop, in Halloo Tim in Workspace')),
         p.tanpa ? mdPengirim(p) : null,
         el('button', { class: 'btn rose', onclick: async e => { if (await mdAtur(e.currentTarget, p, 'arsip', {}, L('Dipindahkan ke arsip.', 'Moved to the archive.'))) { close(); fill(); } } }, L('Pindahkan ke arsip', 'Move to archive'))]
         : p.kat !== 'Pengumuman' && !p.punyaku ? el('button', { class: 'btn rose sm', onclick: () => { close(); mdLembarLapor(p); } }, L('Laporkan tempelan ini', 'Report this post')) : null,
@@ -3642,7 +3724,7 @@ function mdLembarTim(judul, isi, fill) {
     return [el('h2', { class: 'h2' }, judul), box, el('button', { class: 'btn ghost', onclick: close }, L('Tutup', 'Close'))];
   });
 }
-const mdIsiKartu = p => [el('b', {}, p.judul || L(...mdKat(p.kat))), p.foto ? mdFotoEl(p.foto, p.rasio) : null, el('p', { class: 'md-teks' }, p.isi), el('span', { class: 'hint' }, L('Dari: ', 'From: ') + mdOleh(p))];
+const mdIsiKartu = p => [el('b', {}, p.untuk ? L(...mdKat(p.kat)) + '. ' + mdUntuk(p) : p.judul || L(...mdKat(p.kat))), p.foto ? mdFotoEl(p.foto, p.rasio) : null, p.j ? mdTiga(p) : el('p', { class: 'md-teks' }, p.isi), el('span', { class: 'hint' }, L('Dari: ', 'From: ') + mdOleh(p))];
 function mdLembarCek(fill) {
   mdLembarTim(L('Perlu dicek', 'To review'), (r, ganti) => {
     const kembali = (p, wadah) => { const t = el('textarea', { class: 'in', maxlength: 200, placeholder: L('Alasan untuk pengirim', 'Reason for the sender'), 'aria-label': L('Alasan untuk pengirim', 'Reason for the sender') }); wadah.replaceChildren(t, el('button', { class: 'btn rose sm', onclick: async e => { if (!t.value.trim()) return toast(L('Tulis alasannya dulu ya.', 'Write the reason first.'), true); ganti(await mdAtur(e.currentTarget, p, 'kembalikan', { alasan: t.value.trim() }, L('Dikembalikan ke pengirim.', 'Returned to the sender.'))); } }, L('Kirim kembali', 'Send back'))); t.focus(); };
